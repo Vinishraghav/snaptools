@@ -60,7 +60,7 @@ export default function PrivacyVerifierBadge({ toolTitle }: { toolTitle?: string
         <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
         <ShieldCheck className="w-4 h-4 shrink-0" />
         <span>
-          {uploadDetected ? 'Telemetry Active' : '0 KB Uploaded'} &bull; Verified Local Execution
+          {uploadDetected ? 'Telemetry Active' : '0 KB Uploaded'} &bull; Local WebAssembly/Worker Verified
         </span>
         <Info className="w-3.5 h-3.5 opacity-70 shrink-0" />
       </button>

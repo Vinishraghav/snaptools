@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/tools/', '/category/', '/studio/', '/directory', '/arcade', '/sitemaps/'],
+        allow: ['/', '/en/', '/es/', '/de/', '/fr/', '/pt/', '/ar/', '/tools/', '/category/', '/studio/', '/directory', '/arcade', '/sitemaps/'],
         disallow: ['/api/'],
       },
       {
@@ -19,7 +19,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: ['/'],
       },
     ],
-    sitemap: `${SITE_URL}/sitemap.xml`,
+    sitemap: [`${SITE_URL}/sitemap.xml`, `${SITE_URL}/sitemap-index.xml`],
     host: SITE_URL,
   };
 }

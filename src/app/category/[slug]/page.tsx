@@ -14,6 +14,7 @@ import {
   SITE_WEBSITE_ID,
   SITE_OG_IMAGE,
 } from '@/lib/siteConfig';
+import { getHreflangAlternates } from '@/lib/i18n';
 
 const PAGE_SIZE = 120;
 
@@ -53,6 +54,7 @@ export async function generateMetadata({
     description,
     alternates: {
       canonical: canonicalUrl,
+      languages: getHreflangAlternates(`/category/${category.slug}`),
     },
     openGraph: {
       title: `${title} | ${SITE_BRAND_FULL}`,

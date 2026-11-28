@@ -1,5 +1,6 @@
 export interface ExamImagePreset {
   id: string;
+  region: 'GLOBAL' | 'US' | 'UK' | 'EU' | 'CA' | 'AU' | 'IN';
   portal: string;
   label: string;
   width: number;
@@ -13,8 +14,61 @@ export interface ExamImagePreset {
 
 export const EXAM_IMAGE_PRESETS: ExamImagePreset[] = [
   {
+    id: 'us-passport',
+    region: 'US',
+    portal: 'US Passport / DS-160 Visa',
+    label: 'US Passport & Visa (2x2 in / 600x600px, <240KB)',
+    width: 600,
+    height: 600,
+    targetKb: 180,
+    minKb: 20,
+    maxKb: 240,
+    dpiLabel: '600x600px (2x2 in @ 300 DPI)',
+    guide: 'Pure white off-white background, neutral expression, <=240KB JPG for State Dept / DS-160.',
+  },
+  {
+    id: 'uk-eu-passport',
+    region: 'UK',
+    portal: 'UK Visa / Schengen EU Passport',
+    label: 'UK & Schengen EU Passport (35x45mm / 413x531px)',
+    width: 413,
+    height: 531,
+    targetKb: 220,
+    minKb: 20,
+    maxKb: 500,
+    dpiLabel: '413x531px (35x45mm @ 300 DPI)',
+    guide: 'Light grey or cream neutral backdrop, mouth closed, ICAO 35x45mm standard.',
+  },
+  {
+    id: 'ca-passport',
+    region: 'CA',
+    portal: 'Canada Passport / IRCC Online',
+    label: 'Canada IRCC Digital Photo (420x540px / 50x70mm ratio)',
+    width: 420,
+    height: 540,
+    targetKb: 220,
+    minKb: 60,
+    maxKb: 4000,
+    dpiLabel: '420x540px Minimum Digital JPG',
+    guide: 'Plain white background, zero shadows, full shoulders squared to camera.',
+  },
+  {
+    id: 'au-passport',
+    region: 'AU',
+    portal: 'Australia Passport Online',
+    label: 'Australia Passport (35x45mm / 413x531px)',
+    width: 413,
+    height: 531,
+    targetKb: 200,
+    minKb: 20,
+    maxKb: 500,
+    dpiLabel: '413x531px (35x45mm) 300 DPI',
+    guide: 'Plain light background, eyes open, no red-eye or glasses glare.',
+  },
+  {
     id: 'upsc-photo',
-    portal: 'UPSC Civil Services',
+    region: 'IN',
+    portal: 'UPSC Civil Services (India)',
     label: 'UPSC Photo (500x500px, 20–300KB)',
     width: 500,
     height: 500,
@@ -26,7 +80,8 @@ export const EXAM_IMAGE_PRESETS: ExamImagePreset[] = [
   },
   {
     id: 'upsc-sign',
-    portal: 'UPSC Civil Services',
+    region: 'IN',
+    portal: 'UPSC Civil Services (India)',
     label: 'UPSC Signature (400x200px, 20–300KB)',
     width: 400,
     height: 200,
@@ -38,7 +93,8 @@ export const EXAM_IMAGE_PRESETS: ExamImagePreset[] = [
   },
   {
     id: 'tnpsc-photo',
-    portal: 'TNPSC',
+    region: 'IN',
+    portal: 'TNPSC (India)',
     label: 'TNPSC Photo (3.5x4.5cm, 20–50KB)',
     width: 413,
     height: 531,
@@ -50,7 +106,8 @@ export const EXAM_IMAGE_PRESETS: ExamImagePreset[] = [
   },
   {
     id: 'tnpsc-sign',
-    portal: 'TNPSC',
+    region: 'IN',
+    portal: 'TNPSC (India)',
     label: 'TNPSC Signature (3.5x1.5cm, 10–20KB)',
     width: 413,
     height: 177,
@@ -62,6 +119,7 @@ export const EXAM_IMAGE_PRESETS: ExamImagePreset[] = [
   },
   {
     id: 'ssc-photo',
+    region: 'IN',
     portal: 'SSC (CGL / CHSL)',
     label: 'SSC Photo (3.5x4.5cm, 20–50KB)',
     width: 413,
@@ -74,6 +132,7 @@ export const EXAM_IMAGE_PRESETS: ExamImagePreset[] = [
   },
   {
     id: 'ssc-sign',
+    region: 'IN',
     portal: 'SSC (CGL / CHSL)',
     label: 'SSC Signature (4.0x2.0cm, 10–20KB)',
     width: 472,
@@ -86,6 +145,7 @@ export const EXAM_IMAGE_PRESETS: ExamImagePreset[] = [
   },
   {
     id: 'ibps-photo',
+    region: 'IN',
     portal: 'IBPS / SBI Banking',
     label: 'IBPS/SBI Photo (200x230px, 20–50KB)',
     width: 200,
@@ -98,6 +158,7 @@ export const EXAM_IMAGE_PRESETS: ExamImagePreset[] = [
   },
   {
     id: 'ibps-sign',
+    region: 'IN',
     portal: 'IBPS / SBI Banking',
     label: 'IBPS/SBI Signature (140x60px, 10–20KB)',
     width: 140,
@@ -109,31 +170,8 @@ export const EXAM_IMAGE_PRESETS: ExamImagePreset[] = [
     guide: 'Not in ALL CAPS; 10KB–20KB JPG.',
   },
   {
-    id: 'ibps-thumb',
-    portal: 'IBPS / SBI Banking',
-    label: 'IBPS Left Thumb Impression (240x240px, 20–50KB)',
-    width: 240,
-    height: 240,
-    targetKb: 38,
-    minKb: 20,
-    maxKb: 50,
-    dpiLabel: '240x240px (3x3cm)',
-    guide: 'Blue/black stamp pad on white paper, zero smudge.',
-  },
-  {
-    id: 'ibps-decl',
-    portal: 'IBPS / SBI Banking',
-    label: 'IBPS Handwritten Declaration (800x400px, 50–100KB)',
-    width: 800,
-    height: 400,
-    targetKb: 80,
-    minKb: 50,
-    maxKb: 100,
-    dpiLabel: '800x400px Exact',
-    guide: 'Handwritten in English on plain white paper with black ink.',
-  },
-  {
     id: 'pan-photo',
+    region: 'IN',
     portal: 'PAN Card (NSDL / UTIITSL)',
     label: 'PAN Photo (213x213px, 300 DPI, <30KB)',
     width: 213,
@@ -146,6 +184,7 @@ export const EXAM_IMAGE_PRESETS: ExamImagePreset[] = [
   },
   {
     id: 'pan-sign',
+    region: 'IN',
     portal: 'PAN Card (NSDL / UTIITSL)',
     label: 'PAN Signature (400x200px, 600 DPI, <60KB)',
     width: 400,
@@ -158,6 +197,7 @@ export const EXAM_IMAGE_PRESETS: ExamImagePreset[] = [
   },
   {
     id: 'passport-seva',
+    region: 'IN',
     portal: 'Indian Passport Seva',
     label: 'Indian Passport Seva (2x2 inch / 630x630px)',
     width: 630,
@@ -166,7 +206,7 @@ export const EXAM_IMAGE_PRESETS: ExamImagePreset[] = [
     minKb: 20,
     maxKb: 300,
     dpiLabel: '630x630px (2x2 in) White BG',
-    guide: 'Plain pure white background checklist: zero shadows, neutral expression, ears clear.',
+    guide: 'Plain pure white background: zero shadows, neutral expression, ears clear.',
   },
 ];
 
@@ -177,8 +217,8 @@ export interface PdfPortalPreset {
 }
 
 export const PDF_PORTAL_PRESETS: PdfPortalPreset[] = [
-  { id: 'upsc-pdf', label: 'UPSC Marksheet / ID PDF (Under 300 KB)', targetKb: 280 },
-  { id: 'tnpsc-pdf', label: 'TNPSC Certificate PDF (Under 200 KB)', targetKb: 185 },
-  { id: 'ssc-ibps-pdf', label: 'SSC / IBPS Document PDF (Under 500 KB)', targetKb: 460 },
-  { id: 'digilocker-visa', label: 'Visa / Embassy / Portal PDF (Under 1 MB)', targetKb: 950 },
+  { id: 'email-visa', label: 'Global Visa / Embassy / Email Portal (Under 1 MB)', targetKb: 950 },
+  { id: 'us-uscis', label: 'USCIS / Job Application Portal PDF (Under 500 KB)', targetKb: 460 },
+  { id: 'upsc-pdf', label: 'Govt Exam Marksheet / ID PDF (Under 300 KB)', targetKb: 280 },
+  { id: 'tnpsc-pdf', label: 'Strict Portal Limit PDF (Under 200 KB)', targetKb: 185 },
 ];

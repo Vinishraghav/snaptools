@@ -18,6 +18,7 @@ import {
   triggerBlobDownload,
 } from '@/lib/pdfStudios';
 import AdSlot from '@/components/ads/AdSlot';
+import { useRegion } from '@/lib/regionContext';
 
 interface InvoiceLineItem {
   id: number;
@@ -26,37 +27,44 @@ interface InvoiceLineItem {
   rate: number;
 }
 
-type CurrencyCode = 'INR' | 'USD' | 'EUR' | 'GBP';
+type CurrencyCode = 'USD' | 'EUR' | 'GBP' | 'INR' | 'CAD' | 'AUD';
 type TaxMode = 'cgst_sgst' | 'single' | 'none';
 
 const CURRENCY_META: Record<CurrencyCode, { symbol: string; pdfPrefix: string; locale: string }> = {
-  INR: { symbol: '₹', pdfPrefix: 'Rs. ', locale: 'en-IN' },
   USD: { symbol: '$', pdfPrefix: '$', locale: 'en-US' },
   EUR: { symbol: '€', pdfPrefix: 'EUR ', locale: 'en-IE' },
   GBP: { symbol: '£', pdfPrefix: 'GBP ', locale: 'en-GB' },
+  INR: { symbol: '₹', pdfPrefix: 'Rs. ', locale: 'en-IN' },
+  CAD: { symbol: 'C$', pdfPrefix: 'CAD ', locale: 'en-CA' },
+  AUD: { symbol: 'A$', pdfPrefix: 'AUD ', locale: 'en-AU' },
 };
 
 export default function InvoiceStudio() {
-  const todayIso = '2026-11-25';
+  const { region, profile } = useRegion();
+  const todayIso = '2026-11-28';
   const [invoiceNumber, setInvoiceNumber] = useState('INV-2026-001');
   const [issueDate, setIssueDate] = useState(todayIso);
-  const [dueDate, setDueDate] = useState('2026-12-10');
-  const [currency, setCurrency] = useState<CurrencyCode>('INR');
+  const [dueDate, setDueDate] = useState('2026-12-15');
+  const [currency, setCurrency] = useState<CurrencyCode>(() =>
+    CURRENCY_META[profile.currencyCode] ? profile.currencyCode : 'USD'
+  );
   const [accentHex, setAccentHex] = useState('#2563eb');
-  const [taxMode, setTaxMode] = useState<TaxMode>('cgst_sgst');
-  const [taxPercent, setTaxPercent] = useState<number>(18);
+  const [taxMode, setTaxMode] = useState<TaxMode>(() =>
+    region === 'IN' ? 'cgst_sgst' : 'single'
+  );
+  const [taxPercent, setTaxPercent] = useState<number>(() => profile.defaultTaxRate);
   const [discountPercent, setDiscountPercent] = useState<number>(0);
 
-  const [fromName, setFromName] = useState('Apex Digital Studio');
-  const [fromTaxId, setFromTaxId] = useState('GSTIN: 33AABCU9603R1ZM');
-  const [fromAddress, setFromAddress] = useState('14 Anna Salai, Chennai, TN 600002');
+  const [fromName, setFromName] = useState('Northstar Digital Studio LLC');
+  const [fromTaxId, setFromTaxId] = useState('Tax ID / VAT / EIN: US-94-3829104');
+  const [fromAddress, setFromAddress] = useState('548 Market St, San Francisco, CA 94104');
 
-  const [toName, setToName] = useState('Kaveri Retail Pvt Ltd');
-  const [toTaxId, setToTaxId] = useState('GSTIN: 29AAACR5055K1Z8');
-  const [toAddress, setToAddress] = useState('42 MG Road, Bengaluru, KA 560001');
+  const [toName, setToName] = useState('Horizon Commerce Ltd');
+  const [toTaxId, setToTaxId] = useState('Client VAT / Tax ID: EU-88392011');
+  const [toAddress, setToAddress] = useState('221B Baker St, London NW1 6XE');
 
   const [notes, setNotes] = useState(
-    'Payment due within 15 days via NEFT / UPI. Thank you for your business!'
+    'Payment due within 15 days via Bank Wire, ACH, SEPA, or Card. Thank you!'
   );
 
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
@@ -397,10 +405,10 @@ export default function InvoiceStudio() {
             <FileText className="w-3.5 h-3.5" /> 100% Client-Side PDF Invoice Studio
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-neutral-900 dark:text-white">
-            GST &amp; Business Invoice PDF Maker
+            Global Tax, VAT &amp; GST Invoice Studio
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-1">
-            Create crisp A4 invoices with CGST/SGST splits, discounts, and logo stamping directly inside your browser.
+            Create crisp A4 invoices with US Sales Tax, UK/EU VAT, or CGST/SGST splits directly inside your browser.
           </p>
         </div>
 
@@ -444,10 +452,12 @@ export default function InvoiceStudio() {
                 onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
                 className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 text-xs font-semibold"
               >
-                <option value="INR">INR (₹)</option>
                 <option value="USD">USD ($)</option>
                 <option value="EUR">EUR (€)</option>
                 <option value="GBP">GBP (£)</option>
+                <option value="CAD">CAD (C$)</option>
+                <option value="AUD">AUD (A$)</option>
+                <option value="INR">INR (₹)</option>
               </select>
             </div>
             <div>
@@ -626,8 +636,8 @@ export default function InvoiceStudio() {
                 onChange={(e) => setTaxMode(e.target.value as TaxMode)}
                 className="w-full px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 text-xs font-semibold"
               >
-                <option value="cgst_sgst">CGST + SGST Split</option>
-                <option value="single">IGST / Single Tax %</option>
+                <option value="single">Sales Tax / VAT / Single %</option>
+                <option value="cgst_sgst">CGST + SGST Split (India GST)</option>
                 <option value="none">No Tax</option>
               </select>
             </div>

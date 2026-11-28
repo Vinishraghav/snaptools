@@ -23,6 +23,7 @@ import {
   Trash2,
   Download,
   CheckCircle2,
+  Globe,
 } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
 import CommandPalette from '@/components/layout/CommandPalette';
@@ -30,6 +31,7 @@ import { SYNCED_CATEGORIES, TOTAL_TOOLS_LABEL } from '@/data/catalogMeta';
 import { CORE_TOOLS_LIST, loadFullToolsIndex, SearchToolItem } from '@/data/clientCatalog';
 import { usePinnedSlugs, useRecentSlugs, togglePinnedSlug } from '@/lib/workspacePrefs';
 import { usePwaInstallStatus, triggerPwaInstall } from '@/lib/pwaInstall';
+import { useRegion, REGION_ORDER, REGION_PROFILES, RegionCode } from '@/lib/regionContext';
 
 const THEME_EVENT = 'snaptools-theme-update';
 
@@ -57,6 +59,7 @@ export default function Header() {
   const pinnedSlugs = usePinnedSlugs();
   const recentSlugs = useRecentSlugs();
   const { isInstalled } = usePwaInstallStatus();
+  const { region, setRegion } = useRegion();
 
   const bySlug = useMemo(() => new Map(catalog.map((t) => [t.slug, t])), [catalog]);
 
@@ -198,7 +201,7 @@ export default function Header() {
                     href="/studio/invoice"
                     className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 font-semibold"
                   >
-                    <FileText className="w-4 h-4 text-blue-600" /> GST Invoice PDF Maker
+                    <FileText className="w-4 h-4 text-blue-600" /> Global Tax &amp; VAT Invoice Studio
                   </Link>
                   <Link
                     href="/studio/signature"
@@ -288,6 +291,23 @@ export default function Header() {
               <Gamepad2 className="w-4 h-4 text-amber-500" />
               <span className="hidden sm:inline">Arcade</span>
             </Link>
+
+            {/* Region & Currency Switcher */}
+            <div className="hidden sm:flex items-center min-h-[44px] px-2 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-900/70">
+              <Globe className="w-3.5 h-3.5 text-blue-500 mr-1 shrink-0" />
+              <select
+                value={region}
+                onChange={(e) => setRegion(e.target.value as RegionCode)}
+                aria-label="Select region and currency presets"
+                className="bg-transparent text-xs font-semibold text-neutral-700 dark:text-neutral-200 focus:outline-hidden cursor-pointer pr-1"
+              >
+                {REGION_ORDER.map((code) => (
+                  <option key={code} value={code} className="bg-white dark:bg-neutral-900">
+                    {REGION_PROFILES[code].shortLabel} ({REGION_PROFILES[code].currencyCode})
+                  </option>
+                ))}
+              </select>
+            </div>
 
             {/* Pinned & Recent Dock Drawer */}
             <button

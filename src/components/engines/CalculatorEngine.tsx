@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { ToolDef } from '@/data/toolsRegistry';
+import { useRegion } from '@/lib/regionContext';
 import {
   Calculator,
   Calendar,
@@ -58,9 +59,70 @@ function toWinAnsiSafe(input: string): string {
     .replace(/[^\x20-\x7E\xA0-\xFF]/g, '');
 }
 
+function formatCurrency(num: number, symbol = '₹', locale = 'en-IN'): string {
+  if (!Number.isFinite(num)) return `${symbol}0`;
+  return `${symbol}${Math.round(num).toLocaleString(locale)}`;
+}
+
 function formatINR(num: number): string {
-  if (!Number.isFinite(num)) return '₹0';
-  return `₹${Math.round(num).toLocaleString('en-IN')}`;
+  return formatCurrency(num, '₹', 'en-IN');
+}
+
+function computeUsFederalTax2026(gross: number, contrib401k: number): {
+  stdDed: number;
+  taxable: number;
+  federalTax: number;
+  effectivePct: number;
+} {
+  const stdDed = 15000;
+  const taxable = Math.max(0, gross - Math.min(23500, Math.max(0, contrib401k)) - stdDed);
+  const brackets: Array<[number, number]> = [
+    [11925, 0.1],
+    [48475, 0.12],
+    [103350, 0.22],
+    [197300, 0.24],
+    [250525, 0.32],
+    [626350, 0.35],
+    [Infinity, 0.37],
+  ];
+  let prev = 0;
+  let tax = 0;
+  for (const [cap, r] of brackets) {
+    if (taxable <= prev) break;
+    tax += (Math.min(taxable, cap) - prev) * r;
+    prev = cap;
+  }
+  return {
+    stdDed,
+    taxable,
+    federalTax: tax,
+    effectivePct: gross > 0 ? (tax / gross) * 100 : 0,
+  };
+}
+
+function computeUkPayeTax(gross: number): {
+  personalAllowance: number;
+  incomeTax: number;
+  nationalInsurance: number;
+  totalTax: number;
+} {
+  const personalAllowance = gross > 100000 ? Math.max(0, 12570 - (gross - 100000) / 2) : 12570;
+  const taxable = Math.max(0, gross - personalAllowance);
+  let tax = 0;
+  if (taxable > 0) tax += Math.min(taxable, 37700) * 0.2;
+  if (taxable > 37700) tax += Math.min(taxable - 37700, 125140 - personalAllowance - 37700) * 0.4;
+  if (taxable > 125140 - personalAllowance) {
+    tax += (taxable - Math.max(0, 125140 - personalAllowance)) * 0.45;
+  }
+  let ni = 0;
+  if (gross > 12570) ni += Math.min(gross - 12570, 50270 - 12570) * 0.08;
+  if (gross > 50270) ni += (gross - 50270) * 0.02;
+  return {
+    personalAllowance,
+    incomeTax: tax,
+    nationalInsurance: ni,
+    totalTax: tax + ni,
+  };
 }
 
 function computeNewRegimeTaxFY2627(grossIncome: number, isSalaried: boolean): {
@@ -228,6 +290,7 @@ function SvgDonutAndBars({
   rows,
   barTitle = 'Year-by-Year Progression',
   xLabels,
+  fmt = formatINR,
 }: {
   primaryLabel: string;
   secondaryLabel: string;
@@ -236,6 +299,7 @@ function SvgDonutAndBars({
   rows: YearRow[];
   barTitle?: string;
   xLabels?: string[];
+  fmt?: (n: number) => string;
 }) {
   const total = Math.max(1, primaryVal + secondaryVal);
   const pFrac = Math.min(1, Math.max(0, primaryVal / total));
@@ -282,7 +346,7 @@ function SvgDonutAndBars({
               <span className="truncate">{primaryLabel}</span>
             </div>
             <div className="font-mono font-bold text-neutral-900 dark:text-white">
-              {formatINR(primaryVal)} ({Math.round(pFrac * 100)}%)
+              {fmt(primaryVal)} ({Math.round(pFrac * 100)}%)
             </div>
           </div>
           <div>
@@ -291,7 +355,7 @@ function SvgDonutAndBars({
               <span className="truncate">{secondaryLabel}</span>
             </div>
             <div className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
-              {formatINR(secondaryVal)} ({Math.round((1 - pFrac) * 100)}%)
+              {fmt(secondaryVal)} ({Math.round((1 - pFrac) * 100)}%)
             </div>
           </div>
         </div>
@@ -313,7 +377,7 @@ function SvgDonutAndBars({
             return (
               <div
                 key={row.year}
-                title={`${axisLabel}: ${formatINR(row.closingBalance)}`}
+                title={`${axisLabel}: ${fmt(row.closingBalance)}`}
                 className="flex-1 flex flex-col items-center gap-1 h-full justify-end min-w-[14px]"
               >
                 <div
@@ -334,13 +398,23 @@ function SvgDonutAndBars({
 
 export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
   const calcType = detectCalcType(tool);
+  const { region, profile } = useRegion();
+  const isIndiaSpecificSlug = /indian-|ppf|epf|nps|gst|lakhs|crore/i.test(tool.slug);
+  const activeCurrencySym = isIndiaSpecificSlug ? '₹' : profile.currencySymbol;
+  const activeNumberLocale = isIndiaSpecificSlug ? 'en-IN' : profile.numberLocale;
+  const fmtMoney = (n: number) => formatCurrency(n, activeCurrencySym, activeNumberLocale);
+
+  const [taxCountry, setTaxCountry] = useState<'IN' | 'US' | 'UK'>(() =>
+    isIndiaSpecificSlug || region === 'IN' ? 'IN' : region === 'UK' || region === 'EU' ? 'UK' : 'US'
+  );
+  const [usContrib401k, setUsContrib401k] = useState<number>(6000);
+
   const isIndiaFinance =
-    calcType === 'income-tax' ||
-    calcType === 'emi' ||
-    calcType === 'sip' ||
-    calcType === 'ppf' ||
-    calcType === 'epf' ||
-    calcType === 'nps';
+    isIndiaSpecificSlug ||
+    ((calcType === 'income-tax' && taxCountry === 'IN') ||
+      calcType === 'ppf' ||
+      calcType === 'epf' ||
+      calcType === 'nps');
 
   // Common Financial Inputs
   const [principal, setPrincipal] = useState<number>(
@@ -431,10 +505,10 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
 
       return {
         headlineLabel: 'Monthly Loan EMI',
-        headlineVal: formatINR(emi),
-        kpiA: { label: 'Principal Loan', val: formatINR(P), raw: P },
-        kpiB: { label: 'Total Interest', val: formatINR(totalInterest), raw: totalInterest },
-        kpiC: { label: 'Total Repayment', val: formatINR(totalPayment), raw: totalPayment },
+        headlineVal: formatCurrency(emi, activeCurrencySym, activeNumberLocale),
+        kpiA: { label: 'Principal Loan', val: formatCurrency(P, activeCurrencySym, activeNumberLocale), raw: P },
+        kpiB: { label: 'Total Interest', val: formatCurrency(totalInterest, activeCurrencySym, activeNumberLocale), raw: totalInterest },
+        kpiC: { label: 'Total Repayment', val: formatCurrency(totalPayment, activeCurrencySym, activeNumberLocale), raw: totalPayment },
         formula: 'EMI = [P × r × (1 + r)^n] / [(1 + r)^n - 1], where r = Annual Rate / 1200, n = Years × 12',
         rows,
       };
@@ -461,9 +535,9 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
       const estGains = Math.max(0, bal - totalInv);
       return {
         headlineLabel: 'Estimated Maturity Value',
-        headlineVal: formatINR(bal),
-        kpiA: { label: 'Total Invested', val: formatINR(totalInv), raw: totalInv },
-        kpiB: { label: 'Wealth Gained', val: formatINR(estGains), raw: estGains },
+        headlineVal: formatCurrency(bal, activeCurrencySym, activeNumberLocale),
+        kpiA: { label: 'Total Invested', val: formatCurrency(totalInv, activeCurrencySym, activeNumberLocale), raw: totalInv },
+        kpiB: { label: 'Wealth Gained', val: formatCurrency(estGains, activeCurrencySym, activeNumberLocale), raw: estGains },
         kpiC: { label: 'ROI Multiple', val: `${(bal / Math.max(1, totalInv)).toFixed(2)}x`, raw: bal },
         formula: 'FV = P × [((1 + i)^n - 1) / i] × (1 + i), compounded monthly',
         rows,
@@ -566,7 +640,17 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
     }
 
     return null;
-  }, [calcType, principal, rate, tenureYears, basicMonthly, empContribPct, annualHikePct]);
+  }, [
+    calcType,
+    principal,
+    rate,
+    tenureYears,
+    basicMonthly,
+    empContribPct,
+    annualHikePct,
+    activeCurrencySym,
+    activeNumberLocale,
+  ]);
 
   const taxReport = useMemo(() => {
     if (calcType !== 'income-tax') return null;
@@ -704,9 +788,13 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
         <div className="flex flex-wrap items-center gap-2 text-sm font-bold text-neutral-900 dark:text-white">
           <Calculator className="w-5 h-5 text-blue-600" />
           <span>{tool.title}</span>
-          {isIndiaFinance && (
+          {isIndiaFinance ? (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
               <Sparkles className="w-3 h-3" /> Updated for FY 2026&ndash;27 (AY 2027&ndash;28)
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-950/70 border border-blue-200 dark:border-blue-800 text-[11px] font-bold text-blue-700 dark:text-blue-300">
+              {profile.shortLabel} ({activeCurrencySym})
             </span>
           )}
         </div>
@@ -737,10 +825,128 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
         </div>
       )}
 
-      {/* 1. INDIA INCOME TAX FY 2026-27 CALCULATOR */}
+      {/* 1. GLOBAL & INDIA INCOME TAX CALCULATOR */}
       {calcType === 'income-tax' && taxReport && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+          {/* Jurisdiction Switcher */}
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-bold text-neutral-500">Tax Regime:</span>
+            {(
+              [
+                { id: 'US', label: 'US Federal 2026 ($)' },
+                { id: 'UK', label: 'UK PAYE + NI (£)' },
+                { id: 'IN', label: 'India FY 2026–27 (₹)' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setTaxCountry(opt.id)}
+                className={`min-h-[36px] px-3 py-1.5 rounded-xl font-bold cursor-pointer transition ${
+                  taxCountry === opt.id
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          {taxCountry === 'US' && (() => {
+            const usGross = grossSalary > 500000 ? 110000 : grossSalary;
+            const us = computeUsFederalTax2026(usGross, usContrib401k);
+            return (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div>
+                    <label className="block font-bold text-neutral-500 uppercase mb-1">
+                      Gross Annual Income (USD $)
+                    </label>
+                    <input
+                      type="number"
+                      value={grossSalary}
+                      onChange={(e) => setGrossSalary(Math.max(0, Number(e.target.value)))}
+                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 font-mono font-bold text-base"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-bold text-neutral-500 uppercase mb-1">
+                      Traditional 401(k) Contribution ($)
+                    </label>
+                    <input
+                      type="number"
+                      value={usContrib401k}
+                      onChange={(e) => setUsContrib401k(Math.max(0, Number(e.target.value)))}
+                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 font-mono font-bold text-base"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div className="p-4 rounded-2xl bg-blue-600 text-white">
+                    <div className="text-blue-100 uppercase font-bold">Est. US Federal Tax</div>
+                    <div className="text-2xl font-mono font-black mt-1">
+                      {formatCurrency(us.federalTax, '$', 'en-US')}
+                    </div>
+                  </div>
+                  <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800">
+                    <div className="text-neutral-500 font-bold">Taxable Income (After $15k Std Ded)</div>
+                    <div className="text-lg font-mono font-bold mt-1">
+                      {formatCurrency(us.taxable, '$', 'en-US')}
+                    </div>
+                  </div>
+                  <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800">
+                    <div className="text-neutral-500 font-bold">Effective Federal Rate</div>
+                    <div className="text-lg font-mono font-bold mt-1">{us.effectivePct.toFixed(1)}%</div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {taxCountry === 'UK' && (() => {
+            const uk = computeUkPayeTax(grossSalary > 400000 ? 75000 : grossSalary);
+            const usedGross = grossSalary > 400000 ? 75000 : grossSalary;
+            return (
+              <div className="space-y-4">
+                <div className="text-xs max-w-xs">
+                  <label className="block font-bold text-neutral-500 uppercase mb-1">
+                    Annual Salary (GBP £)
+                  </label>
+                  <input
+                    type="number"
+                    value={grossSalary}
+                    onChange={(e) => setGrossSalary(Math.max(0, Number(e.target.value)))}
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 font-mono font-bold text-base"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div className="p-4 rounded-2xl bg-blue-600 text-white">
+                    <div className="text-blue-100 uppercase font-bold">Income Tax + Class 1 NI</div>
+                    <div className="text-2xl font-mono font-black mt-1">
+                      {formatCurrency(uk.totalTax, '£', 'en-GB')}
+                    </div>
+                  </div>
+                  <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800">
+                    <div className="text-neutral-500 font-bold">Annual Take-Home</div>
+                    <div className="text-lg font-mono font-bold mt-1">
+                      {formatCurrency(Math.max(0, usedGross - uk.totalTax), '£', 'en-GB')}
+                    </div>
+                  </div>
+                  <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800">
+                    <div className="text-neutral-500 font-bold">Personal Allowance</div>
+                    <div className="text-lg font-mono font-bold mt-1">
+                      {formatCurrency(uk.personalAllowance, '£', 'en-GB')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {taxCountry === 'IN' && (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
             <div>
               <label className="block font-bold text-neutral-500 uppercase mb-1">
                 Gross Annual Income (₹)
@@ -857,6 +1063,8 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
               New Regime Tax Slabs: 0–₹4L (0%), ₹4L–₹8L (5%), ₹8L–₹12L (10%), ₹12L–₹16L (15%), ₹16L–₹20L (20%), ₹20L–₹24L (25%), &gt;₹24L (30%) + Sec 87A Rebate zeroing tax up to ₹12L taxable (₹12.75L salaried) + Surcharge + 4% Cess.
             </p>
           </div>
+            </>
+          )}
         </div>
       )}
 
@@ -992,6 +1200,7 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
             primaryVal={financeModel.kpiA.raw}
             secondaryVal={financeModel.kpiB.raw}
             rows={financeModel.rows}
+            fmt={fmtMoney}
           />
 
           {/* Formula Disclosure + Expandable Amortization / Projection Table */}
@@ -1028,11 +1237,11 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
                     {financeModel.rows.map((r) => (
                       <tr key={r.year}>
                         <td className="py-1.5 pr-3 font-bold">Y{r.year}</td>
-                        <td className="py-1.5 pr-3">{formatINR(r.investedOrPrincipal)}</td>
+                        <td className="py-1.5 pr-3">{fmtMoney(r.investedOrPrincipal)}</td>
                         <td className="py-1.5 pr-3 text-emerald-600 dark:text-emerald-400">
-                          {formatINR(r.interestOrGain)}
+                          {fmtMoney(r.interestOrGain)}
                         </td>
-                        <td className="py-1.5 font-bold">{formatINR(r.closingBalance)}</td>
+                        <td className="py-1.5 font-bold">{fmtMoney(r.closingBalance)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1043,12 +1252,12 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
         </div>
       )}
 
-      {/* 3. GST & BUSINESS CALCULATORS */}
+      {/* 3. GLOBAL VAT / SALES TAX & GST CALCULATORS */}
       {calcType === 'gst' && (
         <div className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block font-bold text-neutral-500 uppercase mb-1">Amount (₹)</label>
+              <label className="block font-bold text-neutral-500 uppercase mb-1">Amount ({activeCurrencySym})</label>
               <input
                 type="number"
                 value={principal}
@@ -1057,9 +1266,9 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
               />
             </div>
             <div>
-              <label className="block font-bold text-neutral-500 uppercase mb-1">GST Slab (%)</label>
+              <label className="block font-bold text-neutral-500 uppercase mb-1">Tax / VAT / GST Slab (%)</label>
               <div className="flex gap-1.5">
-                {[3, 5, 12, 18, 28].map((s) => (
+                {[5, 10, 12, 18, 20].map((s) => (
                   <button
                     key={s}
                     type="button"
@@ -1080,7 +1289,7 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
                 onChange={(e) => setGstInclusive(e.target.checked)}
                 className="w-4 h-4 accent-blue-600"
               />
-              Amount Already Includes GST
+              Amount Already Includes Tax
             </label>
           </div>
           {(() => {
@@ -1090,19 +1299,19 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800">
                   <div className="text-neutral-500">Taxable Base</div>
-                  <div className="text-lg font-mono font-bold mt-1">{formatINR(base)}</div>
+                  <div className="text-lg font-mono font-bold mt-1">{fmtMoney(base)}</div>
                 </div>
                 <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800">
-                  <div className="text-neutral-500">CGST ({gstRate / 2}%)</div>
-                  <div className="text-lg font-mono font-bold mt-1">{formatINR(gstAmt / 2)}</div>
+                  <div className="text-neutral-500">CGST / Half ({gstRate / 2}%)</div>
+                  <div className="text-lg font-mono font-bold mt-1">{fmtMoney(gstAmt / 2)}</div>
                 </div>
                 <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800">
-                  <div className="text-neutral-500">SGST ({gstRate / 2}%)</div>
-                  <div className="text-lg font-mono font-bold mt-1">{formatINR(gstAmt / 2)}</div>
+                  <div className="text-neutral-500">Total Tax / VAT ({gstRate}%)</div>
+                  <div className="text-lg font-mono font-bold mt-1">{fmtMoney(gstAmt)}</div>
                 </div>
                 <div className="p-4 rounded-2xl bg-blue-600 text-white">
                   <div className="text-blue-100">Grand Invoice Total</div>
-                  <div className="text-lg font-mono font-black mt-1">{formatINR(base + gstAmt)}</div>
+                  <div className="text-lg font-mono font-black mt-1">{fmtMoney(base + gstAmt)}</div>
                 </div>
               </div>
             );

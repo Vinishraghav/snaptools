@@ -1,6 +1,12 @@
-const CACHE_VERSION = 'snaptools-offline-v2';
+const CACHE_VERSION = 'snaptools-offline-v4';
 const PRECACHE_URLS = [
   '/',
+  '/en',
+  '/es',
+  '/de',
+  '/fr',
+  '/pt',
+  '/ar',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
@@ -8,12 +14,13 @@ const PRECACHE_URLS = [
   '/pdf.worker.min.mjs',
   '/arcade',
   '/directory',
+  '/studio/invoice',
+  '/studio/signature',
+  '/tools/compress-pdf-to-50kb',
   '/tools/image-compressor-lossy-lossless',
-  '/tools/pdf-compressor-target-kb',
   '/tools/indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla',
   '/tools/indian-income-tax-calculator-new-vs-old-regime',
   '/tools/home-loan-emi-calculator',
-  '/tools/mutual-fund-sip-calculator',
 ];
 
 self.addEventListener('install', (event) => {
@@ -44,7 +51,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
-  // Cache-first for static assets, chunks, JSON index & worker
+  // Immutable cache-first for static bundles, WASM, workers, icons, and search catalog
   if (
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.endsWith('.mjs') ||
@@ -68,23 +75,25 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first with automatic cache fallback for pages (/tools/*, /studio/*, /)
+  // Stale-while-revalidate for navigation shell -> sub-150ms repeat renders & offline support
   if (req.mode === 'navigate' || req.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
-      fetch(req)
-        .then((resp) => {
-          if (resp && resp.status === 200) {
-            const copy = resp.clone();
-            caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
-          }
-          return resp;
-        })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('/')))
+      caches.match(req).then((cached) => {
+        const networkPromise = fetch(req)
+          .then((resp) => {
+            if (resp && resp.status === 200) {
+              const copy = resp.clone();
+              caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
+            }
+            return resp;
+          })
+          .catch(() => cached || caches.match('/'));
+        return cached || networkPromise;
+      })
     );
     return;
   }
 
-  // Stale-while-revalidate for remaining same-origin requests
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)

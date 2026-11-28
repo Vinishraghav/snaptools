@@ -601,10 +601,10 @@ export default function ConverterEngine({ tool }: { tool: ToolDef }) {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-4">
           <div>
             <h2 className="text-lg sm:text-xl font-black text-neutral-900 dark:text-white">
-              Unified Indian Land &amp; Area Conversion Matrix
+              Universal Unit &amp; Land Conversion Matrix
             </h2>
             <p className="text-xs text-neutral-500 mt-0.5">
-              Convert simultaneously across Sq Ft, Cents, Grounds, Acres, Guntha, Kanal, Marla, Katha &amp; state-wise Bigha.
+              Convert simultaneously across Acres, Sq Ft, Hectares, Sq Meters, Cents, Grounds, Guntha, Kanal &amp; state Bigha.
             </p>
           </div>
           <div className="w-full md:w-72">

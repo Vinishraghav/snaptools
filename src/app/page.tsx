@@ -8,14 +8,16 @@ import {
   SITE_OG_IMAGE,
 } from '@/lib/siteConfig';
 import { TOTAL_TOOLS_LABEL } from '@/data/catalogMeta';
+import { getHreflangAlternates } from '@/lib/i18n';
 
 export const metadata: Metadata = {
   title: {
     absolute: `${SITE_BRAND_FULL} — ${TOTAL_TOOLS_LABEL} Free Offline & Private Browser Micro-Tools`,
   },
-  description: `Official ${SITE_BRAND_FULL} Progressive Web App: ${TOTAL_TOOLS_LABEL} zero-upload client-side micro-tools for PDF compression, UPSC/TNPSC/SSC exam photo sizing, Indian land matrix, FY 2026–27 tax & EMI calculators, and JSON/CSV developer utilities.`,
+  description: `Official ${SITE_BRAND_FULL} Progressive Web App: ${TOTAL_TOOLS_LABEL} zero-upload client-side micro-tools for PDF compression, global passport & exam photo sizing, finance & tax planning across US/UK/EU/India, land converters, and dev utilities.`,
   alternates: {
     canonical: SITE_URL,
+    languages: getHreflangAlternates('/'),
   },
   openGraph: {
     title: `${SITE_BRAND_FULL} — ${TOTAL_TOOLS_LABEL} Free Offline & Private Browser Micro-Tools`,

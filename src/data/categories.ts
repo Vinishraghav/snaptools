@@ -72,8 +72,8 @@ export const CATEGORIES: Category[] = [
   },
   {
     "slug": "indian-finance-tax-calculators",
-    "name": "Indian Finance, Tax & Investment Calculators",
-    "description": "Comprehensive financial calculators for Indian taxation, home loans, SIP investments, PPF, EPF, NPS, GST, and wealth planning.",
+    "name": "Global Finance, Tax & Wealth Calculators",
+    "description": "Private browser-based financial calculators for US 401(k)/Roth/Mortgage, UK PAYE/ISA, EU VAT, India FY 2026–27 Income Tax, SIP, PPF, and EMI planning.",
     "icon": "Coins",
     "count": 50
   },
@@ -115,7 +115,7 @@ export const CATEGORIES: Category[] = [
   {
     "slug": "construction-home-land-measurement",
     "name": "Construction, Home & Land Measurement",
-    "description": "Practical construction quantity calculators, Indian land conversions, interior decorating estimators, and civil engineering utilities.",
+    "description": "Universal land and construction area converters across Acres, Square Feet, Hectares, Square Meters, Cents, Grounds, Guntha, Kanal, and state Bigha.",
     "icon": "Hammer",
     "count": 50
   },

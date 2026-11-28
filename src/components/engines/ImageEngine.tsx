@@ -19,6 +19,7 @@ import SmartDropzone, { BatchQueueRow, formatBytesCompact } from '@/components/t
 import WorkflowChainBar from '@/components/tools/WorkflowChainBar';
 import { useWorkflowStore } from '@/lib/workflowStore';
 import { EXAM_IMAGE_PRESETS } from '@/lib/examPresets';
+import { useRegion } from '@/lib/regionContext';
 import {
   runImageBatchPool,
   createZipBlob,
@@ -100,6 +101,17 @@ export default function ImageEngine({ tool }: { tool: ToolDef }) {
   const slug = tool.slug.toLowerCase();
   const spec = (tool.spec ?? {}) as Record<string, unknown>;
   const { payload, markConsumed, pipeToTool } = useWorkflowStore();
+  const { region } = useRegion();
+
+  const sortedPresets = useMemo(
+    () =>
+      [...EXAM_IMAGE_PRESETS].sort((a, b) => {
+        const aMatch = a.region === region || (region === 'EU' && a.region === 'UK') ? 0 : 1;
+        const bMatch = b.region === region || (region === 'EU' && b.region === 'UK') ? 0 : 1;
+        return aMatch - bMatch;
+      }),
+    [region]
+  );
 
   // Mode detection
   const isBase64ToImg = slug.includes('base64-to-im');
@@ -489,26 +501,26 @@ export default function ImageEngine({ tool }: { tool: ToolDef }) {
     <div className="space-y-6">
       {/* Main Interactive Workspace Card */}
       <div className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-xs space-y-6">
-        {/* Govt & Exam Portal Presets */}
+        {/* Global Passport & Exam Portal Presets */}
         <div className="p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/60 bg-indigo-50/50 dark:bg-indigo-950/25 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <div className="text-xs font-extrabold text-indigo-900 dark:text-indigo-200 flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-                Indian Govt &amp; Competitive Exam Portal Presets
+                Global Passport, Visa &amp; Exam Portal Presets
               </div>
               <p className="text-[11px] text-indigo-700/80 dark:text-indigo-300/80">
-                Auto-apply exact pixel dimensions, KB limits, and aspect lock for official portals.
+                Auto-apply US 2x2&quot;, UK/EU 35x45mm, Canada IRCC, or UPSC/TNPSC pixel &amp; KB limits.
               </p>
             </div>
             <select
               value={presetId}
               onChange={(e) => applyPortalPreset(e.target.value)}
-              aria-label="Select exam portal preset"
+              aria-label="Select photo portal preset"
               className="min-h-[44px] px-3 py-2 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-neutral-900 text-xs font-semibold text-neutral-900 dark:text-white cursor-pointer"
             >
               <option value="">Custom Dimensions &amp; KB Limit</option>
-              {EXAM_IMAGE_PRESETS.map((p) => (
+              {sortedPresets.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.label}
                 </option>

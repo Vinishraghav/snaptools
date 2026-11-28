@@ -23,16 +23,20 @@ import {
   Image as ImageIcon,
   Camera,
   MapPin,
-  IndianRupee,
+  DollarSign,
   Code2,
   Sparkles,
   Plus,
+  Workflow,
+  Globe,
 } from 'lucide-react';
 import { TOTAL_TOOLS_LABEL, SYNCED_CATEGORIES } from '@/data/catalogMeta';
 import { CORE_TOOLS_LIST, loadFullToolsIndex, SearchToolItem } from '@/data/clientCatalog';
 import AdSlot from '@/components/ads/AdSlot';
 import { ARCADE_GAMES } from '@/components/arcade/arcadeUtils';
 import { getToolBenefitDescription } from '@/lib/toolDescriptions';
+import { useRegion, REGION_ORDER, REGION_PROFILES, RegionCode } from '@/lib/regionContext';
+import { getLocaleDictionary, SupportedLocale } from '@/lib/i18n';
 import {
   usePinnedSlugs,
   useRecentSlugs,
@@ -47,107 +51,22 @@ interface MasterUnifiedCard {
   title: string;
   badge: string;
   description: string;
-  accent: string;
   presets: Array<{ label: string; href: string }>;
 }
 
-const MASTER_UNIFIED_CARDS: MasterUnifiedCard[] = [
-  {
-    id: 'master-image-compress',
-    slug: 'image-compressor-lossy-lossless',
-    title: 'Smart Image Compressor',
-    badge: 'Image + Batch ZIP',
-    description: 'Shrink JPG, PNG & WebP batches to exact KB targets offline via Web Workers.',
-    accent: 'blue',
-    presets: [
-      { label: '20KB', href: '/tools/compress-image-to-20kb' },
-      { label: '50KB', href: '/tools/compress-image-to-50kb' },
-      { label: '100KB', href: '/tools/compress-image-to-100kb' },
-      { label: 'Custom', href: '/tools/image-compressor-lossy-lossless' },
-    ],
-  },
-  {
-    id: 'master-exam-photo',
-    slug: 'indian-passport-size-photo-maker-a4-sheet',
-    title: 'Exam & Passport Photo Studio',
-    badge: 'UPSC • TNPSC • SSC',
-    description: 'Size photos & signatures for Indian exam portals and arrange A4 cut sheets.',
-    accent: 'purple',
-    presets: [
-      { label: 'UPSC', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=upsc-photo' },
-      { label: 'TNPSC', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=tnpsc-photo' },
-      { label: 'SSC', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=ssc-photo' },
-      { label: 'PAN Card', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=pan-nsdl-photo' },
-    ],
-  },
-  {
-    id: 'master-pdf',
-    slug: 'pdf-compressor-target-kb',
-    title: 'PDF Client-Side Workbench',
-    badge: 'Zero Upload PDF',
-    description: 'Compress to KB limits, merge, split, password-lock, or convert PDF to JPG.',
-    accent: 'rose',
-    presets: [
-      { label: 'Target KB', href: '/tools/pdf-compressor-target-kb' },
-      { label: 'Merge', href: '/tools/pdf-merge' },
-      { label: 'Split', href: '/tools/pdf-split-by-range' },
-      { label: 'Lock PDF', href: '/tools/pdf-password-protector' },
-    ],
-  },
-  {
-    id: 'master-land',
-    slug: 'indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla',
-    title: 'Universal Land & Area Matrix',
-    badge: 'State-Wise Bigha',
-    description: 'Convert Sq Ft, Cents, Grounds, Acres, Guntha, Kanal & Bigha simultaneously.',
-    accent: 'emerald',
-    presets: [
-      { label: 'Cent / Ground', href: '/tools/indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla' },
-      { label: 'UP / Raj Bigha', href: '/tools/indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla?bigha=up-east' },
-      { label: 'Acre / Guntha', href: '/tools/acre-to-sq-feet-converter' },
-    ],
-  },
-  {
-    id: 'master-finance',
-    slug: 'indian-income-tax-calculator-new-vs-old-regime',
-    title: 'India Finance & FY 2026–27 Tax',
-    badge: 'FY 2026–27 Ready',
-    description: 'Compare Income Tax regimes, EMI, SIP, PPF, EPF & NPS with SVG charts & PDF.',
-    accent: 'amber',
-    presets: [
-      { label: 'Income Tax', href: '/tools/indian-income-tax-calculator-new-vs-old-regime' },
-      { label: 'Home EMI', href: '/tools/home-loan-emi-calculator' },
-      { label: 'SIP Wealth', href: '/tools/mutual-fund-sip-calculator' },
-      { label: 'PPF / NPS', href: '/tools/ppf-public-provident-fund-calculator' },
-    ],
-  },
-  {
-    id: 'master-dev',
-    slug: 'csv-to-json-converter',
-    title: 'Dev & Data Pipeline Suite',
-    badge: 'Workflow Chaining',
-    description: 'Convert CSV to JSON, validate payloads, minify, and infer TypeScript types.',
-    accent: 'indigo',
-    presets: [
-      { label: 'CSV → JSON', href: '/tools/csv-to-json-converter' },
-      { label: 'Format JSON', href: '/tools/json-formatter-validator' },
-      { label: 'To TypeScript', href: '/tools/json-to-typescript-interface' },
-      { label: 'Minify JSON', href: '/tools/json-minifier' },
-    ],
-  },
-];
-
 const STARTER_PIN_SLUGS = [
-  'image-compressor-lossy-lossless',
   'pdf-compressor-target-kb',
+  'image-compressor-lossy-lossless',
   'pdf-merge',
-  'indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla',
-  'indian-income-tax-calculator-new-vs-old-regime',
+  'indian-passport-size-photo-maker-a4-sheet',
   'json-formatter-validator',
+  'indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla',
 ];
 
-export default function HomeClient() {
+export default function HomeClient({ locale }: { locale?: SupportedLocale } = {}) {
   const router = useRouter();
+  const dict = locale ? getLocaleDictionary(locale) : null;
+  const { region, profile, setRegion } = useRegion();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [catalog, setCatalog] = useState<SearchToolItem[]>(CORE_TOOLS_LIST);
@@ -189,9 +108,141 @@ export default function HomeClient() {
     [recentSlugs, bySlug]
   );
 
+  // Ordered globally: PDF Workbench -> Smart Image -> Global ID Photo -> Dev Pipeline -> Global Finance -> Universal Land & Units
+  const masterCards: MasterUnifiedCard[] = useMemo(() => {
+    const idPresets =
+      region === 'IN'
+        ? [
+            { label: 'UPSC', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=upsc-photo' },
+            { label: 'TNPSC', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=tnpsc-photo' },
+            { label: 'SSC', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=ssc-photo' },
+            { label: '2x2" US', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=us-passport' },
+          ]
+        : region === 'UK' || region === 'EU' || region === 'AU'
+          ? [
+              { label: '35x45mm Visa', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=uk-eu-passport' },
+              { label: '2x2" US', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=us-passport' },
+              { label: 'Canada 50x70', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=ca-passport' },
+              { label: 'A4 Sheet', href: '/tools/indian-passport-size-photo-maker-a4-sheet' },
+            ]
+          : region === 'CA'
+            ? [
+                { label: 'Canada IRCC', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=ca-passport' },
+                { label: '2x2" US Visa', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=us-passport' },
+                { label: '35x45mm EU/UK', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=uk-eu-passport' },
+                { label: 'A4 Cut Sheet', href: '/tools/indian-passport-size-photo-maker-a4-sheet' },
+              ]
+            : [
+                { label: '2x2" US Passport', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=us-passport' },
+                { label: '35x45mm UK/EU', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=uk-eu-passport' },
+                { label: 'Canada IRCC', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=ca-passport' },
+                { label: 'UPSC / India', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=upsc-photo' },
+              ];
+
+    const financePresets =
+      region === 'IN'
+        ? [
+            { label: 'Income Tax FY26–27', href: '/tools/indian-income-tax-calculator-new-vs-old-regime' },
+            { label: 'Home EMI', href: '/tools/home-loan-emi-calculator' },
+            { label: 'SIP Wealth', href: '/tools/mutual-fund-sip-calculator' },
+            { label: 'PPF / NPS', href: '/tools/ppf-public-provident-fund-calculator' },
+          ]
+        : region === 'UK' || region === 'EU'
+          ? [
+              { label: 'PAYE / Income Tax', href: '/tools/indian-income-tax-calculator-new-vs-old-regime' },
+              { label: 'VAT Calculator', href: '/tools/gst-calculator-5-12-18-28' },
+              { label: 'Mortgage EMI', href: '/tools/home-loan-emi-calculator' },
+              { label: 'Compound ISA', href: '/tools/compound-interest-calculator' },
+            ]
+          : [
+              { label: '401(k) / Compound', href: '/tools/compound-interest-calculator' },
+              { label: 'US / Global Tax', href: '/tools/indian-income-tax-calculator-new-vs-old-regime' },
+              { label: 'Mortgage Loan', href: '/tools/home-loan-emi-calculator' },
+              { label: 'Sales Tax / VAT', href: '/tools/gst-calculator-5-12-18-28' },
+            ];
+
+    const landPresets =
+      region === 'IN'
+        ? [
+            { label: 'Cent / Ground', href: '/tools/indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla' },
+            { label: 'UP / Raj Bigha', href: '/tools/indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla?bigha=up-pucca' },
+            { label: 'Acre / Sq Ft', href: '/tools/acre-to-sq-feet-converter' },
+          ]
+        : [
+            { label: 'Acres / Sq Ft', href: '/tools/acre-to-sq-feet-converter' },
+            { label: 'Hectares / Sq m', href: '/tools/indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla' },
+            { label: 'Global Unit Matrix', href: '/category/unit-measurement-converters' },
+          ];
+
+    return [
+      {
+        id: 'master-pdf',
+        slug: 'pdf-compressor-target-kb',
+        title: 'PDF Client-Side Workbench',
+        badge: '0 KB Uploaded PDF',
+        description: 'Compress to exact KB limits, merge, split, password-lock, or convert PDF to JPG in RAM.',
+        presets: [
+          { label: 'Compress 50KB', href: '/tools/compress-pdf-to-50kb' },
+          { label: 'Merge PDF', href: '/tools/pdf-merge' },
+          { label: 'Split', href: '/tools/pdf-split-by-range' },
+          { label: 'Lock PDF', href: '/tools/pdf-password-protector' },
+        ],
+      },
+      {
+        id: 'master-image-compress',
+        slug: 'image-compressor-lossy-lossless',
+        title: 'Smart Image Compressor',
+        badge: 'Web Worker + ZIP',
+        description: 'Shrink JPG, PNG & WebP batches in parallel threads with 1-click ZIP export.',
+        presets: [
+          { label: '20KB', href: '/tools/compress-image-to-20kb' },
+          { label: '50KB', href: '/tools/compress-image-to-50kb' },
+          { label: '100KB', href: '/tools/compress-image-to-100kb' },
+          { label: 'Convert WebP', href: '/tools/jpg-png-to-webp-converter' },
+        ],
+      },
+      {
+        id: 'master-exam-photo',
+        slug: 'indian-passport-size-photo-maker-a4-sheet',
+        title: 'Global Passport & ID Photo Studio',
+        badge: `${profile.shortLabel} ID Standard`,
+        description: 'Crop 2x2" US, 35x45mm UK/EU, Canada & Indian exam photos and build printable sheets.',
+        presets: idPresets,
+      },
+      {
+        id: 'master-dev',
+        slug: 'csv-to-json-converter',
+        title: 'Dev & Data Pipeline Suite',
+        badge: 'In-RAM Piping',
+        description: 'Convert CSV to JSON, validate payloads, minify, and infer TypeScript types offline.',
+        presets: [
+          { label: 'CSV → JSON', href: '/tools/csv-to-json-converter' },
+          { label: 'Format JSON', href: '/tools/json-formatter-validator' },
+          { label: 'To TypeScript', href: '/tools/json-to-typescript-interface' },
+          { label: 'Minify JSON', href: '/tools/json-minifier' },
+        ],
+      },
+      {
+        id: 'master-finance',
+        slug: profile.financeSlug,
+        title: 'Global Finance & Tax Hub',
+        badge: `${profile.currencyCode} (${profile.shortLabel})`,
+        description: 'Calculate mortgages, retirement compounding, sales tax/VAT, and progressive tax brackets.',
+        presets: financePresets,
+      },
+      {
+        id: 'master-land',
+        slug: 'indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla',
+        title: 'Universal Unit & Land Matrix',
+        badge: 'Multi-Unit Matrix',
+        description: 'Convert Acres, Sq Ft, Hectares, Sq Meters, Cents, Grounds, Guntha & Bigha live.',
+        presets: landPresets,
+      },
+    ];
+  }, [region, profile]);
+
   const filterKey = `${selectedCategory}::${searchQuery}`;
   const visibleCount = 100 + (extraPagination.key === filterKey ? extraPagination.count : 0);
-
   const isFilteringCatalog = searchQuery.trim().length > 0 || selectedCategory !== 'all';
 
   const filteredTools = useMemo(() => {
@@ -214,36 +265,42 @@ export default function HomeClient() {
   };
 
   const renderMasterIcon = (id: string) => {
+    if (id.includes('pdf')) return <FileText className="w-5 h-5" />;
     if (id.includes('image')) return <ImageIcon className="w-5 h-5" />;
     if (id.includes('exam')) return <Camera className="w-5 h-5" />;
-    if (id.includes('pdf')) return <FileText className="w-5 h-5" />;
-    if (id.includes('land')) return <MapPin className="w-5 h-5" />;
-    if (id.includes('finance')) return <IndianRupee className="w-5 h-5" />;
-    return <Code2 className="w-5 h-5" />;
+    if (id.includes('dev')) return <Code2 className="w-5 h-5" />;
+    if (id.includes('finance')) return <DollarSign className="w-5 h-5" />;
+    return <MapPin className="w-5 h-5" />;
   };
 
   return (
     <div className="space-y-12 pb-16">
-      {/* Hero Section */}
+      {/* Global Hero Section */}
       <section className="relative overflow-hidden pt-10 pb-14 md:pt-16 md:pb-20 border-b border-neutral-200/80 dark:border-neutral-800/80 bg-gradient-to-b from-amber-50/30 via-white to-transparent dark:from-neutral-900 dark:via-neutral-950 dark:to-neutral-950">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 shadow-xs">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 shadow-xs">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>SnapTools (snaptool.me) &bull; {TOTAL_TOOLS_LABEL} Offline Browser Micro-Tools</span>
+            <span>SnapTools (snaptool.me) &bull; {TOTAL_TOOLS_LABEL} Global Offline Browser Micro-Tools</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-neutral-950 dark:text-white leading-[1.12]">
-            SnapTools: Private Browser Tools{' '}
+            {dict ? dict.heroTitleStart : 'Global Browser Tools.'}{' '}
             <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 bg-clip-text text-transparent">
-              Built for Zero Uploads.
+              {dict ? dict.heroTitleAccent : 'Zero Uploads. Offline PWA.'}
             </span>
           </h1>
 
           <p className="max-w-2xl mx-auto text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-            Welcome to <strong>SnapTools (snaptool.me)</strong>—an offline-ready Progressive Web App running PDF compressors, Indian exam photo resizers, FY 2026–27 tax &amp; land calculators, and dev utilities inside your browser memory.
+            {dict ? (
+              dict.heroSubtitle
+            ) : (
+              <>
+                Meet <strong>SnapTools (snaptool.me)</strong>—a 100% client-side workspace for PDF editing, Web Worker image compression, passport photos, global finance, and dev utilities running strictly inside your browser memory.
+              </>
+            )}
           </p>
 
-          {/* Search Bar + Instant Command Palette Trigger */}
+          {/* Search Bar + Region Selector Strip */}
           <div className="max-w-2xl mx-auto relative pt-2">
             <div className="relative flex items-center shadow-xl shadow-blue-500/5 rounded-2xl border-2 border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 focus-within:border-blue-500 transition-all">
               <Search className="w-5 h-5 text-neutral-400 ml-4 shrink-0" />
@@ -251,7 +308,7 @@ export default function HomeClient() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={`Filter ${TOTAL_TOOLS_LABEL} tools (try '20kb', 'cent', 'income tax', 'pdf')...`}
+                placeholder={`Filter ${TOTAL_TOOLS_LABEL} tools (try 'pdf 50kb', 'passport', 'vat', 'json')...`}
                 className="w-full py-3.5 sm:py-4 pl-3 pr-2 text-sm sm:text-base bg-transparent text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-hidden"
               />
               {searchQuery ? (
@@ -273,18 +330,39 @@ export default function HomeClient() {
               )}
             </div>
 
-            {/* Trust badges */}
+            {/* Zero-Backend Region Personalization Bar */}
+            <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-xs">
+              <span className="inline-flex items-center gap-1 text-neutral-500 font-semibold">
+                <Globe className="w-3.5 h-3.5 text-blue-500" /> Presets for:
+              </span>
+              {REGION_ORDER.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setRegion(code as RegionCode)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition cursor-pointer ${
+                    region === code
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-300 hover:border-blue-400'
+                  }`}
+                >
+                  {REGION_PROFILES[code].shortLabel}
+                </button>
+              ))}
+            </div>
+
+            {/* Trust & Difference Pills */}
             <div className="flex flex-wrap items-center justify-center gap-4 mt-4 text-xs text-neutral-500">
               <span className="flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-emerald-500" /> 0 KB Server Uploads
+                <Shield className="w-3.5 h-3.5 text-emerald-500" /> 0 KB Uploaded &bull; Local WASM
               </span>
               <span>&bull;</span>
               <span className="flex items-center gap-1.5">
-                <Zap className="w-3.5 h-3.5 text-amber-500" /> In-Memory Workflow Piping
+                <Workflow className="w-3.5 h-3.5 text-blue-500" /> Chain Tools in RAM
               </span>
               <span>&bull;</span>
               <span className="flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-blue-500" /> 20 Categories
+                <Zap className="w-3.5 h-3.5 text-amber-500" /> Works 100% Offline
               </span>
             </div>
 
@@ -312,7 +390,7 @@ export default function HomeClient() {
         </div>
       </section>
 
-      {/* Personalized Pinned Workspace & Recently Used Strip (Right Below Hero Search) */}
+      {/* Personalized Pinned Workspace & Recently Used Strip */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         <div className="rounded-3xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/70 p-4 sm:p-6 shadow-xs space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -321,7 +399,7 @@ export default function HomeClient() {
                 <Star className="w-4 h-4 fill-amber-500 text-amber-500" /> My Pinned Tools ({pinnedTools.length}/12)
               </h2>
               <p className="text-xs text-neutral-500">
-                Pin daily drivers with ★ on any tool card and drag to reorder your dock.
+                Pin daily drivers with ★ on any tool card and drag to reorder your local dock.
               </p>
             </div>
             {pinnedTools.length === 0 && (
@@ -385,7 +463,6 @@ export default function HomeClient() {
             </div>
           )}
 
-          {/* Recently Used Horizontal Strip (Last 5) */}
           {recentTools.length > 0 && (
             <div className="pt-2 border-t border-neutral-100 dark:border-neutral-800">
               <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-400 mb-2.5">
@@ -408,7 +485,7 @@ export default function HomeClient() {
         </div>
       </section>
 
-      {/* Filtered Search or Category View (Shows all matching URLs on demand without cluttering default feed) */}
+      {/* Filtered Search or Category View */}
       {isFilteringCatalog && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -497,16 +574,16 @@ export default function HomeClient() {
         </section>
       )}
 
-      {/* Curated Master Unified Tools (De-Cluttered Homepage Core) */}
+      {/* Curated Master Unified Workspaces */}
       {!isFilteringCatalog && (
         <section id="popular" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
             <div>
               <h2 className="text-xl font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-blue-600" /> Master Unified Workspaces
+                <TrendingUp className="w-5 h-5 text-blue-600" /> Master Unified Workspaces ({profile.shortLabel})
               </h2>
               <p className="text-xs text-neutral-500 mt-0.5">
-                Clean grouped powerhouses with built-in exam/KB/state presets—zero duplicate card clutter.
+                Grouped global toolkits adapted automatically to {profile.label} standards with built-in presets.
               </p>
             </div>
             <Link
@@ -518,7 +595,7 @@ export default function HomeClient() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {MASTER_UNIFIED_CARDS.map((card) => {
+            {masterCards.map((card) => {
               const isPinned = pinnedSlugs.includes(card.slug);
               return (
                 <div
@@ -558,7 +635,6 @@ export default function HomeClient() {
                       </p>
                     </Link>
 
-                    {/* Built-in Preset Pills */}
                     <div className="flex flex-wrap gap-1.5 mt-3.5">
                       {card.presets.map((p) => (
                         <Link
@@ -584,25 +660,50 @@ export default function HomeClient() {
             })}
           </div>
 
-          {/* High-Demand Deep Links (Crawlable Internal Links for Search Bots & Quick Navigation) */}
-          <div className="mt-5 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 flex flex-wrap items-center gap-2 text-xs">
+          {/* Differentiator: Visual In-Memory Workflow Piping */}
+          <div className="mt-5 p-5 rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-r from-blue-50/70 via-indigo-50/50 to-emerald-50/60 dark:from-blue-950/30 dark:via-indigo-950/20 dark:to-emerald-950/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-xs font-black text-blue-900 dark:text-blue-200 uppercase tracking-wider flex items-center gap-1.5">
+                <Workflow className="w-4 h-4 text-blue-600" /> Why SnapTools Beats Server-Based PDF Platforms
+              </div>
+              <p className="text-xs text-neutral-700 dark:text-neutral-300">
+                Unlike cloud converters that upload your documents and force paid queues, SnapTools pipes processed files directly in browser RAM:
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold shrink-0">
+              <Link href="/tools/pdf-to-jpg-converter" className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 hover:border-blue-500">
+                1. PDF &rarr; JPG
+              </Link>
+              <ArrowRight className="w-3.5 h-3.5 text-blue-500" />
+              <Link href="/tools/compress-image-to-100kb" className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 hover:border-blue-500">
+                2. Compress 100KB
+              </Link>
+              <ArrowRight className="w-3.5 h-3.5 text-blue-500" />
+              <Link href="/tools/images-to-pdf-converter" className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 hover:border-blue-500">
+                3. Rebuild PDF
+              </Link>
+            </div>
+          </div>
+
+          {/* High-Demand Direct Anchors (Crawlable Internal Links) */}
+          <div className="mt-4 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 flex flex-wrap items-center gap-2 text-xs">
             <span className="font-bold text-neutral-500 uppercase text-[10px] tracking-wider mr-1">
               Popular Direct Utilities:
             </span>
             {[
               { label: 'Compress PDF to 50KB', href: '/tools/compress-pdf-to-50kb' },
-              { label: 'TNPSC Photo Resizer', href: '/tools/tnpsc-photo-resizer' },
-              { label: 'UPSC Photo Resizer', href: '/tools/upsc-photo-resizer' },
-              { label: 'Compress Image to 20KB', href: '/tools/compress-image-to-20kb' },
-              { label: 'Income Tax FY 2026–27', href: '/tools/indian-income-tax-calculator-new-vs-old-regime' },
-              { label: 'Indian Land Matrix', href: '/tools/indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla' },
+              { label: 'PDF to JPG', href: '/tools/pdf-to-jpg-converter' },
               { label: 'PDF Merge', href: '/tools/pdf-merge' },
-              { label: 'Images to PDF', href: '/tools/images-to-pdf-converter' },
-              { label: 'Home Loan EMI', href: '/tools/home-loan-emi-calculator' },
+              { label: 'Compress Image to 20KB', href: '/tools/compress-image-to-20kb' },
+              { label: profile.photoLabel, href: `/tools/indian-passport-size-photo-maker-a4-sheet?preset=${profile.photoPresetId}` },
+              { label: profile.financeLabel, href: `/tools/${profile.financeSlug}` },
+              { label: 'Universal Land Matrix', href: '/tools/indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla' },
               { label: 'JSON Formatter', href: '/tools/json-formatter-validator' },
+              { label: 'CSV to JSON', href: '/tools/csv-to-json-converter' },
+              { label: 'TNPSC Photo Resizer', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=tnpsc-photo' },
             ].map((item) => (
               <Link
-                key={item.href}
+                key={item.href + item.label}
                 href={item.href}
                 className="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-blue-600 hover:text-white text-neutral-700 dark:text-neutral-300 font-medium transition"
               >
@@ -618,7 +719,7 @@ export default function HomeClient() {
         <AdSlot slotId="home-leaderboard" format="horizontal" />
       </div>
 
-      {/* Interactive Document & Utility Studios */}
+      {/* Interactive Document Studios */}
       {!isFilteringCatalog && (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
@@ -648,10 +749,10 @@ export default function HomeClient() {
                   <FileText className="w-5 h-5" />
                 </div>
                 <h3 className="text-sm font-bold text-neutral-900 dark:text-white group-hover:text-blue-600 transition">
-                  GST Invoice PDF Studio
+                  Global Tax &amp; VAT Invoice Studio
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                  Generate A4 business invoices with CGST/SGST splits &amp; instant PDF export.
+                  Generate A4 PDFs supporting USD Sales Tax, UK/EU VAT, CAD/AUD &amp; CGST/SGST splits.
                 </p>
               </div>
               <div className="mt-4 text-xs font-bold text-blue-600 dark:text-blue-400 flex items-center gap-1">
@@ -671,7 +772,7 @@ export default function HomeClient() {
                   Signature &amp; PDF Signer
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
-                  Draw signatures, export portal sizes, or stamp directly onto piped PDFs.
+                  Draw signatures, export transparent or portal sizes, or stamp directly onto piped PDFs.
                 </p>
               </div>
               <div className="mt-4 text-xs font-bold text-purple-600 dark:text-purple-400 flex items-center gap-1">
@@ -778,7 +879,7 @@ export default function HomeClient() {
         <AdSlot slotId="home-mid-banner" format="horizontal" />
       </div>
 
-      {/* Category Pills Bar (quick inline filter) + 20 Category Hubs */}
+      {/* Category Pills Bar + 20 Category Hubs */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         <div className="flex flex-col gap-3">
           <div className="flex items-end justify-between gap-4">

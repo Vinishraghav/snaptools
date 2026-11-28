@@ -20,6 +20,7 @@ import {
 } from '@/lib/siteConfig';
 import { TOTAL_TOOLS_LABEL } from '@/data/catalogMeta';
 import { getSchemaApplicationCategory } from '@/lib/seoToolContent';
+import { getHreflangAlternates, SUPPORTED_LOCALES } from '@/lib/i18n';
 import {
   ChevronRight,
   ChevronLeft,
@@ -83,6 +84,7 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
     ],
     alternates: {
       canonical: `${SITE_URL}/tools/${tool.slug}`,
+      languages: getHreflangAlternates(`/tools/${tool.slug}`),
     },
     openGraph: {
       title: seoTitle,
@@ -188,20 +190,34 @@ export default async function ToolPage({ params }: ToolPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Breadcrumb Navigation (Crawlable HTML Anchors) */}
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
-        <Link href="/" className="hover:text-blue-600 transition">
-          SnapTools Home
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <Link href={`/category/${tool.category}`} className="hover:text-blue-600 transition">
-          {tool.categoryName}
-        </Link>
-        <ChevronRight className="w-3.5 h-3.5" />
-        <span className="font-semibold text-neutral-800 dark:text-neutral-200 truncate max-w-xs">
-          {tool.title}
-        </span>
-      </nav>
+      {/* Breadcrumb Navigation + Multi-Language Hreflang Links */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
+          <Link href="/" className="hover:text-blue-600 transition">
+            SnapTools Home
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5" />
+          <Link href={`/category/${tool.category}`} className="hover:text-blue-600 transition">
+            {tool.categoryName}
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5" />
+          <span className="font-semibold text-neutral-800 dark:text-neutral-200 truncate max-w-xs">
+            {tool.title}
+          </span>
+        </nav>
+
+        <nav aria-label="Available languages" className="flex flex-wrap items-center gap-1 text-[11px] font-mono">
+          {SUPPORTED_LOCALES.map((loc) => (
+            <Link
+              key={loc}
+              href={`/${loc}/tools/${tool.slug}`}
+              className="px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 hover:bg-blue-600 hover:text-white text-neutral-600 dark:text-neutral-300 font-bold uppercase transition"
+            >
+              {loc}
+            </Link>
+          ))}
+        </nav>
+      </div>
 
       {/* Keyword-Rich Tool Hero Header */}
       <div className="space-y-3">
@@ -272,6 +288,46 @@ export default async function ToolPage({ params }: ToolPageProps) {
                 </li>
               ))}
             </ol>
+          </div>
+        </div>
+
+        {/* Next Step in Workflow (Crawlable Contextual Internal Links) */}
+        <div className="p-5 rounded-2xl border border-blue-200/70 dark:border-blue-900/50 bg-blue-50/40 dark:bg-blue-950/20 space-y-2.5">
+          <h3 className="text-sm font-bold text-neutral-900 dark:text-white">
+            Next Step in Workflow (In-Memory Browser Piping)
+          </h3>
+          <div className="flex flex-wrap gap-2 text-xs font-semibold">
+            {(tool.category === 'pdf-tools'
+              ? [
+                  { label: 'PDF to JPG Converter', href: '/tools/pdf-to-jpg-converter' },
+                  { label: 'Compress PDF to 50KB', href: '/tools/compress-pdf-to-50kb' },
+                  { label: 'Protect PDF with Password', href: '/tools/pdf-password-protector' },
+                  { label: 'Sign PDF Online', href: '/studio/signature' },
+                ]
+              : tool.category === 'image-editing-optimization'
+                ? [
+                    { label: 'Convert JPG/PNG to WebP', href: '/tools/jpg-png-to-webp-converter' },
+                    { label: 'Compress Image to 100KB', href: '/tools/compress-image-to-100kb' },
+                    { label: 'Images to PDF Converter', href: '/tools/images-to-pdf-converter' },
+                    { label: 'Strip EXIF GPS Data', href: '/tools/exif-gps-camera-remover' },
+                  ]
+                : [
+                    { label: 'JSON Formatter & Validator', href: '/tools/json-formatter-validator' },
+                    { label: 'PDF Compressor Workbench', href: '/tools/pdf-compressor-target-kb' },
+                    { label: 'Smart Image Compressor', href: '/tools/image-compressor-lossy-lossless' },
+                    { label: 'Global Tax & VAT Invoice Studio', href: '/studio/invoice' },
+                  ]
+            )
+              .filter((w) => !w.href.endsWith(`/${tool.slug}`))
+              .map((w) => (
+                <Link
+                  key={w.href}
+                  href={w.href}
+                  className="px-3 py-1.5 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 hover:border-blue-500 text-blue-700 dark:text-blue-300 transition"
+                >
+                  {w.label} &rarr;
+                </Link>
+              ))}
           </div>
         </div>
 
