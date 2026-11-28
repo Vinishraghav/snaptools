@@ -17,29 +17,30 @@ export default function Logo({
 }: LogoProps) {
   return (
     <Link href="/" className={`inline-flex items-center gap-2.5 group shrink-0 ${className}`}>
-      {/* Minimalist Geometric Vector Mark */}
-      <div className="relative w-7 h-7 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] group-hover:border-[var(--border-focus)] flex items-center justify-center p-1.5 transition-colors">
+      {/* Precision Interlocking Geometric Brandmark */}
+      <div className="relative w-7 h-7 rounded-lg bg-[#09090B] border border-[#383842] group-hover:border-[var(--border-focus)] flex items-center justify-center transition-colors overflow-hidden shrink-0">
         <svg
-          viewBox="0 0 24 24"
+          viewBox="0 0 32 32"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           className="w-full h-full"
           aria-hidden="true"
         >
           <path
-            d="M5 8.5C5 6.84315 6.34315 5.5 8 5.5H16.5C18.1569 5.5 19.5 6.84315 19.5 8.5V10.5C19.5 12.1569 18.1569 13.5 16.5 13.5H10.5"
-            stroke="currentColor"
-            className="text-[var(--text-primary)]"
-            strokeWidth="2.1"
+            d="M6.7 10.2A3.3 3.3 0 0 1 10.0 6.9H22.0A3.3 3.3 0 0 1 25.3 10.2V10.6A3.3 3.3 0 0 1 22.0 13.9H13.2"
+            stroke="#FAFAFA"
+            strokeWidth="2.9"
             strokeLinecap="round"
+            strokeLinejoin="round"
           />
           <path
-            d="M19 15.5C19 17.1569 17.6569 18.5 16 18.5H7.5C5.84315 18.5 4.5 17.1569 4.5 15.5V13.5C4.5 11.8431 5.84315 10.5 7.5 10.5H13.5"
+            d="M25.3 21.8A3.3 3.3 0 0 1 22.0 25.1H10.0A3.3 3.3 0 0 1 6.7 21.8V21.4A3.3 3.3 0 0 1 10.0 18.1H18.8"
             stroke="#3B82F6"
-            strokeWidth="2.1"
+            strokeWidth="2.9"
             strokeLinecap="round"
+            strokeLinejoin="round"
           />
-          <circle cx="12" cy="12" r="1.4" fill="#10B981" />
+          <circle cx="16" cy="16" r="1.9" fill="#10B981" />
         </svg>
       </div>
 

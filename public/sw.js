@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'snaptools-offline-v5';
+const CACHE_VERSION = 'snaptools-offline-v6';
 const PRECACHE_URLS = [
   '/',
   '/en',
