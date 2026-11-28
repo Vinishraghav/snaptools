@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { TOTAL_TOOLS_LABEL, SYNCED_CATEGORIES } from '@/data/catalogMeta';
-import { Shield, Zap, Lock, Heart, Coffee } from 'lucide-react';
+import { Shield, Zap, Lock } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
 
 export default function Footer() {
@@ -35,8 +35,12 @@ export default function Footer() {
               <Shield className="w-5 h-5" />
             </div>
             <div>
-              <div className="font-semibold text-neutral-900 dark:text-white">{TOTAL_TOOLS_LABEL} Specialized Micro-Tools</div>
-              <div className="text-neutral-500 text-[11px]">Calculators, converters, PDF editors, image optimizers & more.</div>
+              <div className="font-semibold text-neutral-900 dark:text-white">
+                SnapTools (snaptool.me) &bull; {TOTAL_TOOLS_LABEL} Tools
+              </div>
+              <div className="text-neutral-500 text-[11px]">
+                Official snaptool.me PWA for PDF, Exam Photos, Indian Land &amp; FY 2026&ndash;27 Tax tools.
+              </div>
             </div>
           </div>
         </div>

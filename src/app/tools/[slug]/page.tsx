@@ -2,17 +2,32 @@ import React from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { TOOLS_REGISTRY, getToolBySlug, getRelatedTools } from '@/data/toolsRegistry';
+import {
+  TOOLS_REGISTRY,
+  getToolBySlug,
+  getRelatedTools,
+  getAdjacentTools,
+} from '@/data/toolsRegistry';
 import ToolHost from '@/components/tools/ToolHost';
 import AdSlot from '@/components/ads/AdSlot';
 import FeedbackWidget from '@/components/feedback/FeedbackWidget';
-import { SITE_URL, SITE_NAME } from '@/lib/siteConfig';
+import {
+  SITE_URL,
+  SITE_BRAND_FULL,
+  SITE_ORG_ID,
+  SITE_WEBSITE_ID,
+  SITE_OG_IMAGE,
+} from '@/lib/siteConfig';
+import { TOTAL_TOOLS_LABEL } from '@/data/catalogMeta';
+import { getSchemaApplicationCategory } from '@/lib/seoToolContent';
 import {
   ChevronRight,
+  ChevronLeft,
   HelpCircle,
   ArrowRight,
   CheckCircle,
   Search,
+  BookOpen,
 } from 'lucide-react';
 
 interface ToolPageProps {
@@ -45,37 +60,51 @@ export async function generateMetadata({ params }: ToolPageProps): Promise<Metad
   if (!tool) return {};
 
   const cleanTitle = tool.title;
-  const title = `${cleanTitle} - Free Online Tool | Instant & Private`;
-  const description = `${tool.description} Runs 100% offline inside browser memory.`;
+  const seoTitle =
+    cleanTitle.length > 44
+      ? `${cleanTitle} — Offline Tool | ${SITE_BRAND_FULL}`
+      : `${cleanTitle} — Free Offline Browser Tool | ${SITE_BRAND_FULL}`;
+  const description = `${tool.description} Runs 100% locally in browser memory on ${SITE_BRAND_FULL} with zero uploads.`;
 
   return {
-    title,
+    title: {
+      absolute: seoTitle,
+    },
     description,
     keywords: [
       ...tool.keywords,
       cleanTitle.toLowerCase(),
-      `${cleanTitle.toLowerCase()} online`,
-      `${cleanTitle.toLowerCase()} free`,
-      'client side tool',
-      'no file upload',
-      'free web utility',
+      `${cleanTitle.toLowerCase()} online free`,
+      `${cleanTitle.toLowerCase()} offline`,
+      'SnapTools',
+      'snaptool.me',
+      'no server upload',
       tool.categoryName.toLowerCase(),
     ],
     alternates: {
       canonical: `${SITE_URL}/tools/${tool.slug}`,
     },
     openGraph: {
-      title,
+      title: seoTitle,
       description,
       url: `${SITE_URL}/tools/${tool.slug}`,
-      siteName: SITE_NAME,
+      siteName: SITE_BRAND_FULL,
       type: 'website',
       locale: 'en_US',
+      images: [
+        {
+          url: SITE_OG_IMAGE,
+          width: 512,
+          height: 512,
+          alt: `${cleanTitle} — ${SITE_BRAND_FULL}`,
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: seoTitle,
       description,
+      images: [SITE_OG_IMAGE],
     },
   };
 }
@@ -88,20 +117,26 @@ export default async function ToolPage({ params }: ToolPageProps) {
     notFound();
   }
 
-  const relatedTools = getRelatedTools(tool, 6);
+  const relatedTools = getRelatedTools(tool, 8);
+  const { prevTool, nextTool } = getAdjacentTools(tool);
+  const appCategory = getSchemaApplicationCategory(tool.category);
 
-  // Triple-layer Structured JSON-LD Schema (WebApplication + BreadcrumbList + FAQPage)
+  // Triple-layer Structured JSON-LD Schema (WebApplication/SoftwareApplication + BreadcrumbList + FAQPage)
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'SoftwareApplication',
-        name: tool.title,
+        '@type': ['WebApplication', 'SoftwareApplication'],
+        '@id': `${SITE_URL}/tools/${tool.slug}#app`,
+        name: `${tool.title} — ${SITE_BRAND_FULL}`,
         url: `${SITE_URL}/tools/${tool.slug}`,
-        description: tool.description,
-        applicationCategory: 'UtilityApplication',
-        operatingSystem: 'All',
-        browserRequirements: 'Requires HTML5 and modern JavaScript support',
+        description: tool.seoTechnicalNote || tool.description,
+        applicationCategory: appCategory,
+        operatingSystem: 'Any',
+        browserRequirements: 'Modern HTML5 Browser; installable offline PWA at snaptool.me',
+        isAccessibleForFree: true,
+        publisher: { '@id': SITE_ORG_ID },
+        isPartOf: { '@id': SITE_WEBSITE_ID },
         offers: {
           '@type': 'Offer',
           price: '0',
@@ -148,16 +183,15 @@ export default async function ToolPage({ params }: ToolPageProps) {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      {/* Inject Structured Data */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Breadcrumb Navigation */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-neutral-500">
+      {/* Breadcrumb Navigation (Crawlable HTML Anchors) */}
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
         <Link href="/" className="hover:text-blue-600 transition">
-          Home
+          SnapTools Home
         </Link>
         <ChevronRight className="w-3.5 h-3.5" />
         <Link href={`/category/${tool.category}`} className="hover:text-blue-600 transition">
@@ -169,14 +203,16 @@ export default async function ToolPage({ params }: ToolPageProps) {
         </span>
       </nav>
 
-      {/* Header Info */}
+      {/* Keyword-Rich Tool Hero Header */}
       <div className="space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60">
+        <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60">
           <span>{tool.categoryName}</span>
           <span>&bull;</span>
           <span className="text-neutral-400 font-mono">Tool #{tool.id}</span>
           <span>&bull;</span>
-          <span className="text-emerald-600 dark:text-emerald-400 font-medium">100% Free &amp; Private</span>
+          <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+            {SITE_BRAND_FULL} Offline Utility
+          </span>
         </div>
 
         <h1 className="text-3xl sm:text-4xl font-extrabold text-neutral-950 dark:text-white tracking-tight">
@@ -188,10 +224,10 @@ export default async function ToolPage({ params }: ToolPageProps) {
         </p>
       </div>
 
-      {/* Top AdSlot Leaderboard */}
+      {/* Top AdSlot Leaderboard (Fixed Min-Height Prevents CLS) */}
       <AdSlot slotId={`tool-top-${tool.id}`} format="horizontal" />
 
-      {/* Interactive Working Tool UI */}
+      {/* Interactive Client-Side Working Tool UI */}
       <section aria-label="Tool Application">
         <ToolHost tool={tool} />
       </section>
@@ -199,76 +235,64 @@ export default async function ToolPage({ params }: ToolPageProps) {
       {/* In-Content AdSlot */}
       <AdSlot slotId={`tool-mid-${tool.id}`} format="horizontal" />
 
-      {/* Comprehensive 400+ Word SEO Guide & How to Use (AdSense High Quality Content) */}
-      <article className="p-8 rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-8 text-neutral-800 dark:text-neutral-200">
-        <div>
-          <h2 className="text-xl font-bold text-neutral-950 dark:text-white mb-4">
-            How to Use the {tool.title}
+      {/* Server-Rendered Programmatic SEO Guide, Technical Notes & Schema-Matched FAQs */}
+      <article className="bg-white dark:bg-neutral-900 rounded-3xl border border-neutral-200 dark:border-neutral-800 p-6 md:p-10 space-y-8 shadow-sm">
+        <div className="space-y-2.5">
+          <h2 className="text-xl font-bold text-neutral-950 dark:text-white">
+            About {tool.title} on {SITE_BRAND_FULL}
           </h2>
-          <ol className="space-y-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400 list-decimal pl-5">
-            {tool.howToUse.map((step, idx) => (
-              <li key={idx}>
-                <span className="font-medium text-neutral-800 dark:text-neutral-200">{step}</span>
-              </li>
-            ))}
-          </ol>
+          <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+            {tool.seoTechnicalNote}
+          </p>
         </div>
 
-        <div>
-          <h2 className="text-xl font-bold text-neutral-950 dark:text-white mb-4">
-            Key Features &amp; Performance Highlights
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {tool.features.map((feat, idx) => (
-              <div
-                key={idx}
-                className="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 flex items-start gap-3"
-              >
-                <CheckCircle className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
-                <span className="text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
-                  {feat}
-                </span>
-              </div>
-            ))}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-neutral-950 dark:text-white flex items-center gap-2">
+              <CheckCircle className="w-5 h-5 text-emerald-500" /> Key Privacy &amp; Speed Capabilities
+            </h2>
+            <ul className="space-y-2.5 text-sm text-neutral-600 dark:text-neutral-400">
+              {tool.features.map((feat, idx) => (
+                <li key={idx} className="flex items-start gap-2.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 mt-2 shrink-0" />
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="space-y-4">
+            <h2 className="text-lg font-bold text-neutral-950 dark:text-white">
+              How to Use {tool.title} (Step-by-Step)
+            </h2>
+            <ol className="space-y-2.5 text-sm text-neutral-600 dark:text-neutral-400 list-decimal list-inside">
+              {tool.howToUse.map((step, idx) => (
+                <li key={idx} className="leading-relaxed">
+                  {step}
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
 
-        <div>
-          <h2 className="text-xl font-bold text-neutral-950 dark:text-white mb-3">
-            Why Choose Our Client-Side {tool.title}?
-          </h2>
-          <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400 mb-3">
-            Unlike traditional cloud tools that require uploading your private files, documents, or data payloads to third-party web servers, our <strong>{tool.title}</strong> is executed entirely inside your local device memory using Web APIs, HTML5 Canvas, and WebAssembly. This architecture guarantees total confidentiality for sensitive company data, personal photos, and business documents. Furthermore, because zero network round-trips are required for processing, calculations and transformations happen instantaneously with virtually zero latency.
-          </p>
-          <p className="text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-            Whether you are on a mobile device, tablet, laptop, or desktop workstation, SnapTools delivers unthrottled performance with no rate limits, no daily file caps, and no registration hurdles.
-          </p>
-        </div>
-
-        {/* Common Use Cases & Search Queries for Google SEO */}
+        {/* Use Cases & Semantic Tags */}
         <div className="p-6 rounded-2xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 space-y-3">
           <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-            <Search className="w-4 h-4 text-blue-600" /> Popular Use Cases for this Tool
+            <Search className="w-4 h-4 text-blue-600" /> Supported Workflows &amp; Common Searches
           </h3>
           <div className="flex flex-wrap gap-2 text-xs">
-            {tool.keywords.map((kw, i) => (
+            {(tool.useCases || tool.keywords).map((tag, i) => (
               <span
                 key={i}
                 className="px-3 py-1 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400"
               >
-                #{kw}
+                {tag}
               </span>
             ))}
-            <span className="px-3 py-1 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400">
-              #free-{tool.slug}
-            </span>
-            <span className="px-3 py-1 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400">
-              #online-utility
-            </span>
           </div>
         </div>
 
-        {/* Structured FAQ Section */}
+        {/* Schema-Matched FAQ Section */}
         <div>
           <h2 className="text-xl font-bold text-neutral-950 dark:text-white mb-4 flex items-center gap-2">
             <HelpCircle className="w-5 h-5 text-blue-600" /> Frequently Asked Questions
@@ -291,22 +315,65 @@ export default async function ToolPage({ params }: ToolPageProps) {
       {/* Developer Feedback Section */}
       <FeedbackWidget toolName={tool.title} toolSlug={tool.slug} />
 
-      {/* Related Tools Internal Links */}
+      {/* Crawlable Sequential Neighbor Mesh (Prev / Next Tools in Same Category) */}
+      {(prevTool || nextTool) && (
+        <nav
+          aria-label="Adjacent category utilities"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+        >
+          {prevTool ? (
+            <Link
+              href={`/tools/${prevTool.slug}`}
+              className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-500 transition flex items-center gap-3 text-xs"
+            >
+              <ChevronLeft className="w-4 h-4 text-neutral-400 shrink-0" />
+              <div className="min-w-0">
+                <div className="text-[10px] uppercase font-bold text-neutral-400">Previous Utility</div>
+                <div className="font-bold text-neutral-900 dark:text-white truncate">{prevTool.title}</div>
+              </div>
+            </Link>
+          ) : (
+            <div />
+          )}
+          {nextTool && (
+            <Link
+              href={`/tools/${nextTool.slug}`}
+              className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-500 transition flex items-center justify-end gap-3 text-xs text-right"
+            >
+              <div className="min-w-0">
+                <div className="text-[10px] uppercase font-bold text-neutral-400">Next Utility</div>
+                <div className="font-bold text-neutral-900 dark:text-white truncate">{nextTool.title}</div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+            </Link>
+          )}
+        </nav>
+      )}
+
+      {/* Related Tools Internal Linking Mesh + Directory Hub Anchor */}
       {relatedTools.length > 0 && (
-        <section className="space-y-4 pt-4">
-          <div className="flex items-center justify-between">
+        <section className="space-y-4 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
               Related {tool.categoryName} Micro-Tools
             </h2>
-            <Link
-              href={`/category/${tool.category}`}
-              className="text-xs text-blue-600 dark:text-blue-400 font-semibold hover:underline flex items-center gap-1"
-            >
-              View all category tools <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
+              <Link
+                href={`/category/${tool.category}`}
+                className="text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+              >
+                All {tool.categoryName} <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                href="/directory"
+                className="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+              >
+                <BookOpen className="w-3.5 h-3.5" /> A&ndash;Z Directory ({TOTAL_TOOLS_LABEL})
+              </Link>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
             {relatedTools.map((rt) => (
               <Link
                 key={rt.slug}
@@ -323,7 +390,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
                   </p>
                 </div>
                 <div className="mt-3 pt-2 border-t border-neutral-100 dark:border-neutral-800 text-[11px] font-semibold text-blue-600 flex items-center justify-between">
-                  <span>Use Tool</span>
+                  <span>Open Tool</span>
                   <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
                 </div>
               </Link>

@@ -3,21 +3,51 @@ import { Metadata } from 'next';
 import { Shield, Zap, Lock, Heart, Coffee, UserCheck, Sparkles, Mail, Users } from 'lucide-react';
 import Link from 'next/link';
 import Logo from '@/components/brand/Logo';
-import { SITE_URL } from '@/lib/siteConfig';
+import {
+  SITE_URL,
+  SITE_BRAND_FULL,
+  SITE_ORG_ID,
+  SITE_OG_IMAGE,
+} from '@/lib/siteConfig';
 import { TOTAL_TOOLS_LABEL } from '@/data/catalogMeta';
 
 export const metadata: Metadata = {
-  title: 'About SnapTools - 100% Client-Side Web Utilities',
-  description:
-    `The story behind SnapTools. Built to provide ${TOTAL_TOOLS_LABEL} free, lightning-fast, and completely private browser tools with zero tracking.`,
+  title: `About ${SITE_BRAND_FULL} — 100% Client-Side Offline Browser PWA`,
+  description: `Learn about ${SITE_BRAND_FULL} (snaptool.me), offering ${TOTAL_TOOLS_LABEL} free, offline, privacy-first browser utilities with zero uploads and zero accounts.`,
   alternates: {
     canonical: `${SITE_URL}/about`,
+  },
+  openGraph: {
+    title: `About ${SITE_BRAND_FULL}`,
+    description: `${TOTAL_TOOLS_LABEL} zero-upload client-side browser micro-tools running offline at snaptool.me.`,
+    url: `${SITE_URL}/about`,
+    siteName: SITE_BRAND_FULL,
+    type: 'website',
+    images: [{ url: SITE_OG_IMAGE, width: 512, height: 512, alt: SITE_BRAND_FULL }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `About ${SITE_BRAND_FULL}`,
+    description: `${TOTAL_TOOLS_LABEL} privacy-first browser micro-tools at snaptool.me.`,
+    images: [SITE_OG_IMAGE],
   },
 };
 
 export default function AboutPage() {
+  const aboutSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'AboutPage',
+    name: `About ${SITE_BRAND_FULL}`,
+    url: `${SITE_URL}/about`,
+    mainEntity: { '@id': SITE_ORG_ID },
+  };
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12 text-neutral-800 dark:text-neutral-200">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
+      />
       {/* Human Introduction */}
       <div className="space-y-4">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">

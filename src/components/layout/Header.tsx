@@ -112,12 +112,6 @@ export default function Header() {
     };
   }, [searchOpen, savedOpen]);
 
-  const selectTool = (slug: string) => {
-    setSearchOpen(false);
-    setSavedOpen(false);
-    router.push(`/tools/${slug}`);
-  };
-
   const toggleTheme = () => {
     const nextDark = !document.documentElement.classList.contains('dark');
     document.documentElement.classList.toggle('dark', nextDark);
@@ -427,14 +421,14 @@ export default function Header() {
                         key={t.slug}
                         className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:border-blue-500 transition"
                       >
-                        <button
-                          type="button"
-                          onClick={() => selectTool(t.slug)}
-                          className="flex-1 text-left cursor-pointer"
+                        <Link
+                          href={`/tools/${t.slug}`}
+                          onClick={() => setSavedOpen(false)}
+                          className="flex-1 text-left"
                         >
                           <div className="font-bold text-neutral-900 dark:text-white">{t.title}</div>
                           <div className="text-[11px] text-neutral-500">{t.categoryName}</div>
-                        </button>
+                        </Link>
                         <button
                           type="button"
                           onClick={() => togglePinnedSlug(t.slug)}
@@ -456,17 +450,17 @@ export default function Header() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     {recentTools.map((rt) => (
-                      <button
-                        type="button"
+                      <Link
                         key={rt.slug}
-                        onClick={() => selectTool(rt.slug)}
-                        className="p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-left cursor-pointer"
+                        href={`/tools/${rt.slug}`}
+                        onClick={() => setSavedOpen(false)}
+                        className="p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-left block"
                       >
                         <div className="font-semibold text-neutral-800 dark:text-neutral-200 truncate">
                           {rt.title}
                         </div>
                         <div className="text-[10px] text-neutral-400 truncate">{rt.categoryName}</div>
-                      </button>
+                      </Link>
                     ))}
                   </div>
                 </div>

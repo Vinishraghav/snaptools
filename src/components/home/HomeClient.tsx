@@ -229,18 +229,18 @@ export default function HomeClient() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 shadow-xs">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>{TOTAL_TOOLS_LABEL} Private Utilities &bull; Zero Server Uploads &bull; Offline PWA Ready</span>
+            <span>SnapTools (snaptool.me) &bull; {TOTAL_TOOLS_LABEL} Offline Browser Micro-Tools</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-neutral-950 dark:text-white leading-[1.12]">
-            Daily-Driver Tools in{' '}
+            SnapTools: Private Browser Tools{' '}
             <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-rose-600 bg-clip-text text-transparent">
-              Browser Memory.
+              Built for Zero Uploads.
             </span>
           </h1>
 
           <p className="max-w-2xl mx-auto text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-            Compress batches, pipe outputs directly between tools without re-uploading, calculate FY 2026–27 taxes, and convert regional Indian land units offline.
+            Welcome to <strong>SnapTools (snaptool.me)</strong>—an offline-ready Progressive Web App running PDF compressors, Indian exam photo resizers, FY 2026–27 tax &amp; land calculators, and dev utilities inside your browser memory.
           </p>
 
           {/* Search Bar + Instant Command Palette Trigger */}
@@ -582,6 +582,33 @@ export default function HomeClient() {
                 </div>
               );
             })}
+          </div>
+
+          {/* High-Demand Deep Links (Crawlable Internal Links for Search Bots & Quick Navigation) */}
+          <div className="mt-5 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900/60 flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-bold text-neutral-500 uppercase text-[10px] tracking-wider mr-1">
+              Popular Direct Utilities:
+            </span>
+            {[
+              { label: 'Compress PDF to 50KB', href: '/tools/compress-pdf-to-50kb' },
+              { label: 'TNPSC Photo Resizer', href: '/tools/tnpsc-photo-resizer' },
+              { label: 'UPSC Photo Resizer', href: '/tools/upsc-photo-resizer' },
+              { label: 'Compress Image to 20KB', href: '/tools/compress-image-to-20kb' },
+              { label: 'Income Tax FY 2026–27', href: '/tools/indian-income-tax-calculator-new-vs-old-regime' },
+              { label: 'Indian Land Matrix', href: '/tools/indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla' },
+              { label: 'PDF Merge', href: '/tools/pdf-merge' },
+              { label: 'Images to PDF', href: '/tools/images-to-pdf-converter' },
+              { label: 'Home Loan EMI', href: '/tools/home-loan-emi-calculator' },
+              { label: 'JSON Formatter', href: '/tools/json-formatter-validator' },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-blue-600 hover:text-white text-neutral-700 dark:text-neutral-300 font-medium transition"
+              >
+                {item.label}
+              </Link>
+            ))}
           </div>
         </section>
       )}

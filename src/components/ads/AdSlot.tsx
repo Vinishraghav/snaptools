@@ -44,6 +44,8 @@ export default function AdSlot({
   }
 
   const maxWidth = format === 'sticky' ? 'max-w-[970px]' : 'max-w-4xl';
+  const reservedMinH =
+    format === 'rectangle' ? 'min-h-[250px]' : 'min-h-[100px]';
 
   return (
     <aside
@@ -53,7 +55,7 @@ export default function AdSlot({
       <div className={`w-full ${maxWidth} px-1 mb-1 text-[10px] text-neutral-400 dark:text-neutral-500 font-mono uppercase tracking-wider`}>
         {label}
       </div>
-      <div className={`w-full ${maxWidth} overflow-hidden rounded-xl`}>
+      <div className={`w-full ${maxWidth} ${reservedMinH} overflow-hidden rounded-xl`}>
         <ins
           ref={insRef}
           className="adsbygoogle block w-full"

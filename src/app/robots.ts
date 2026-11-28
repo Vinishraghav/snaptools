@@ -2,23 +2,24 @@ import { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/siteConfig';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = SITE_URL;
-
   return {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
-      },
-      {
-        userAgent: 'Mediapartners-Google',
-        allow: '/',
+        allow: ['/', '/tools/', '/category/', '/studio/', '/directory', '/arcade', '/sitemaps/'],
+        disallow: ['/api/'],
       },
       {
         userAgent: 'Googlebot',
-        allow: '/',
+        allow: ['/'],
+        disallow: ['/api/'],
+      },
+      {
+        userAgent: 'Mediapartners-Google',
+        allow: ['/'],
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

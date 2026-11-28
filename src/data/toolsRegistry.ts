@@ -1,6 +1,7 @@
 import coreToolsRaw from './coreTools.json';
 import { CATEGORIES } from './categories';
 import { buildAllTools, ToolEngine, ToolSpec } from './expandedToolsBuilder';
+import { buildToolSeoContent } from '@/lib/seoToolContent';
 import { getToolBenefitDescription } from '@/lib/toolDescriptions';
 
 export type { ToolEngine, ToolSpec };
@@ -17,6 +18,8 @@ export interface ToolDef {
   category: string;
   categoryName: string;
   description: string;
+  seoTechnicalNote?: string;
+  useCases?: string[];
   engine: ToolEngine;
   spec?: ToolSpec;
   features: string[];
@@ -33,8 +36,8 @@ const CATEGORY_NAME_MAP = new Map<string, string>(
 
 const compactSeeds = buildAllTools(coreToolsRaw as RawCoreTuple[]);
 
-// Empty arrays on registry items keep client JS bundle ultra-light across 5,000+ tools;
-// getToolBySlug() hydrates rich features, howToUse, and FAQs on the server for each tool page.
+// Empty arrays on registry items keep client JS bundle ultra-light across 25,694 tools;
+// getToolBySlug() hydrates rich technical overviews, howToUse, and unique FAQs on the server.
 const EMPTY_STRINGS: string[] = [];
 const EMPTY_FAQS: ToolFAQ[] = [];
 
@@ -79,38 +82,15 @@ export const TOOLS_BY_SLUG = new Map<string, ToolDef>(
 );
 
 function hydrateToolDetails(base: ToolDef): ToolDef {
-  const title = base.title;
-  const lowerTitle = title.toLowerCase();
-
+  const seo = buildToolSeoContent(base);
   return {
     ...base,
-    description: getToolBenefitDescription(title, base.slug, base.category),
-    features: [
-      `100% Free & Client-Side: Run ${lowerTitle} directly in your browser with zero server round-trips.`,
-      `Privacy First Guarantee: Files and personal values never leave your device memory.`,
-      `Zero Rate Limits: Unlimited operations across desktop and mobile browsers.`,
-      `Clean Instant Export: Copy results or download outputs with one click.`,
-    ],
-    howToUse: [
-      `Open the ${title} workspace above and inspect any preloaded sample defaults or preset options.`,
-      `Upload your local file or enter custom values into the input fields.`,
-      `Adjust tool-specific parameters, units, target sizes, or formatting choices if needed.`,
-      `Review live computed output immediately and copy or download your final result.`,
-    ],
-    faqs: [
-      {
-        question: `Is the ${title} completely free to use?`,
-        answer: `Yes, ${title} on SnapTools is 100% free with unlimited runs and zero registration required.`,
-      },
-      {
-        question: `Does ${title} upload my files or inputs to any external server?`,
-        answer: `Never. Everything runs strictly inside your browser memory using client-side Web APIs, HTML5 Canvas, and JavaScript.`,
-      },
-      {
-        question: `Does ${title} work on mobile phones as well as laptops?`,
-        answer: `Yes! All SnapTools utilities adapt automatically to iOS, Android, Windows, macOS, and Linux screen sizes.`,
-      },
-    ],
+    description: seo.description,
+    seoTechnicalNote: seo.seoTechnicalNote,
+    useCases: seo.useCases,
+    features: seo.features,
+    howToUse: seo.howToUse,
+    faqs: seo.faqs,
   };
 }
 
@@ -123,8 +103,48 @@ export function getToolsByCategory(categorySlug: string): ToolDef[] {
   return TOOLS_REGISTRY.filter((t) => t.category === categorySlug);
 }
 
-export function getRelatedTools(tool: ToolDef, limit = 6): ToolDef[] {
-  return TOOLS_REGISTRY
-    .filter((t) => t.category === tool.category && t.slug !== tool.slug)
-    .slice(0, limit);
+/**
+ * Deterministic internal-linking mesh across all 25,694 tools so Googlebot can crawl
+ * neighbors instead of concentrating all internal equity onto the top 6 items.
+ */
+export function getRelatedTools(tool: ToolDef, limit = 8): ToolDef[] {
+  const catList = getToolsByCategory(tool.category);
+  const len = catList.length;
+  if (len <= 1) return [];
+  const idx = catList.findIndex((t) => t.slug === tool.slug);
+  if (idx === -1) return catList.slice(0, limit);
+
+  const offsets = [1, 2, -1, 3, -2, Math.max(4, Math.floor(len / 4)), Math.max(5, Math.floor(len / 2)), 7];
+  const seen = new Set<string>([tool.slug]);
+  const picked: ToolDef[] = [];
+
+  for (const off of offsets) {
+    if (picked.length >= limit) break;
+    const targetIdx = ((idx + off) % len + len) % len;
+    const candidate = catList[targetIdx];
+    if (candidate && !seen.has(candidate.slug)) {
+      seen.add(candidate.slug);
+      picked.push(candidate);
+    }
+  }
+
+  for (let i = 0; i < Math.min(len, limit * 2) && picked.length < limit; i++) {
+    const c = catList[(idx + 1 + i) % len];
+    if (c && !seen.has(c.slug)) {
+      seen.add(c.slug);
+      picked.push(c);
+    }
+  }
+
+  return picked;
+}
+
+export function getAdjacentTools(tool: ToolDef): { prevTool: ToolDef | null; nextTool: ToolDef | null } {
+  const catList = getToolsByCategory(tool.category);
+  if (catList.length <= 1) return { prevTool: null, nextTool: null };
+  const idx = catList.findIndex((t) => t.slug === tool.slug);
+  if (idx === -1) return { prevTool: null, nextTool: catList[0] ?? null };
+  const prevTool = catList[(idx - 1 + catList.length) % catList.length];
+  const nextTool = catList[(idx + 1) % catList.length];
+  return { prevTool, nextTool };
 }

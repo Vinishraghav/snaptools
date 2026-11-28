@@ -2,15 +2,22 @@ import React from 'react';
 import { Metadata } from 'next';
 import { ShieldCheck, Lock, EyeOff, Cookie, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
-import { SITE_URL } from '@/lib/siteConfig';
+import { SITE_URL, SITE_BRAND_FULL, SITE_OG_IMAGE } from '@/lib/siteConfig';
 import { TOTAL_TOOLS_LABEL } from '@/data/catalogMeta';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy - SnapTools',
-  description:
-    'Read the official SnapTools Privacy Policy. Detailed explanation of our 100% client-side zero-upload data architecture, Google AdSense cookies, GDPR & CCPA compliance.',
+  title: `Privacy Policy — ${SITE_BRAND_FULL}`,
+  description: `Read the official ${SITE_BRAND_FULL} Privacy Policy detailing our 100% client-side zero-upload architecture, AdSense disclosure, GDPR & CCPA compliance.`,
   alternates: {
     canonical: `${SITE_URL}/privacy-policy`,
+  },
+  openGraph: {
+    title: `Privacy Policy | ${SITE_BRAND_FULL}`,
+    description: `Strict zero-server-upload privacy architecture at snaptool.me.`,
+    url: `${SITE_URL}/privacy-policy`,
+    siteName: SITE_BRAND_FULL,
+    type: 'website',
+    images: [{ url: SITE_OG_IMAGE, width: 512, height: 512, alt: SITE_BRAND_FULL }],
   },
 };
 

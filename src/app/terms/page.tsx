@@ -1,14 +1,22 @@
 import React from 'react';
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { SITE_URL } from '@/lib/siteConfig';
+import { SITE_URL, SITE_BRAND_FULL, SITE_OG_IMAGE } from '@/lib/siteConfig';
 import { TOTAL_TOOLS_LABEL } from '@/data/catalogMeta';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service - SnapTools',
-  description: 'Read the terms of service and acceptable usage policy for the SnapTools multi-utility platform.',
+  title: `Terms of Service — ${SITE_BRAND_FULL}`,
+  description: `Read the official Terms of Service and free usage policy for ${SITE_BRAND_FULL}.`,
   alternates: {
     canonical: `${SITE_URL}/terms`,
+  },
+  openGraph: {
+    title: `Terms of Service | ${SITE_BRAND_FULL}`,
+    description: `Acceptable usage policy and free client-side license for snaptool.me.`,
+    url: `${SITE_URL}/terms`,
+    siteName: SITE_BRAND_FULL,
+    type: 'website',
+    images: [{ url: SITE_OG_IMAGE, width: 512, height: 512, alt: SITE_BRAND_FULL }],
   },
 };
 
