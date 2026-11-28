@@ -43,49 +43,44 @@ export default function CookieConsent() {
   return (
     <aside
       aria-label="Cookie consent banner"
-      className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-md z-50 p-5 rounded-2xl bg-white/95 dark:bg-neutral-900/95 backdrop-blur-md shadow-2xl border border-neutral-200 dark:border-neutral-800 text-neutral-800 dark:text-neutral-200 transition-all animate-in fade-in slide-in-from-bottom-5 duration-300"
+      className="fixed bottom-4 left-4 right-4 md:left-auto md:right-5 md:max-w-sm z-50 p-4 rounded-xl bg-[var(--bg-surface)]/95 backdrop-blur-xl shadow-2xl border border-[var(--border-focus)] text-[var(--text-secondary)] transition-all"
     >
-      <div className="flex items-start gap-3">
-        <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 shrink-0">
-          <ShieldCheck className="w-5 h-5" />
+      <div className="flex items-start gap-2.5">
+        <div className="w-7 h-7 rounded-lg bg-[#10B981]/10 border border-[#10B981]/25 text-[#10B981] flex items-center justify-center shrink-0">
+          <ShieldCheck className="w-4 h-4" />
         </div>
         <div className="flex-1 text-xs leading-relaxed">
-          <p className="font-semibold text-sm mb-1 text-neutral-900 dark:text-white">
-            Privacy & Cookie Preferences
+          <p className="font-semibold text-[var(--text-primary)] mb-0.5">
+            Privacy &amp; Cookies
           </p>
-          <p className="text-neutral-600 dark:text-neutral-400">
-            We use cookies and local storage solely to save your recent tools, personalize advertising via Google AdSense, and ensure fast, private client-side processing. Your tool files never leave your browser.
-          </p>
-          <div className="mt-2 text-xs">
-            <Link
-              href="/privacy-policy"
-              className="text-blue-600 dark:text-blue-400 hover:underline font-medium"
-            >
-              Learn more in Privacy Policy
+          <p className="text-[11px] text-[var(--text-secondary)]">
+            Files stay 100% in browser RAM. Local storage only preserves pins and preferences.{' '}
+            <Link href="/privacy-policy" className="text-[#3B82F6] hover:underline">
+              Privacy Policy
             </Link>
-          </div>
+          </p>
         </div>
         <button
           onClick={handleDecline}
           aria-label="Close cookie banner"
-          className="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 p-1 rounded-lg"
+          className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 rounded cursor-pointer"
         >
-          <X className="w-4 h-4" />
+          <X className="w-3.5 h-3.5" />
         </button>
       </div>
 
-      <div className="mt-4 flex items-center justify-end gap-2 text-xs">
+      <div className="mt-3 flex items-center justify-end gap-2 text-[11px]">
         <button
           onClick={handleDecline}
-          className="px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition"
+          className="h-7 px-2.5 rounded-md border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] transition cursor-pointer"
         >
           Decline Optional
         </button>
         <button
           onClick={handleAccept}
-          className="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium shadow-sm transition"
+          className="h-7 px-3 rounded-md bg-[#3B82F6] hover:bg-[#2563EB] text-white font-medium transition cursor-pointer"
         >
-          Accept All
+          Accept
         </button>
       </div>
     </aside>

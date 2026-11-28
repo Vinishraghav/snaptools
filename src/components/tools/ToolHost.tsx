@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { ToolDef } from '@/data/toolsRegistry';
-import { Star, Share2, Check, Sparkles, Workflow, X } from 'lucide-react';
+import { Star, Share2, Check, Terminal, Workflow, X } from 'lucide-react';
 import PrivacyVerifierBadge from './PrivacyVerifierBadge';
 import { useWorkflowStore } from '@/lib/workflowStore';
 import {
@@ -13,8 +13,8 @@ import {
 } from '@/lib/workspacePrefs';
 
 const EngineLoader = () => (
-  <div className="p-10 rounded-3xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-center text-xs text-neutral-500 animate-pulse">
-    Loading 100% client-side workspace...
+  <div className="p-10 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-center text-xs font-mono text-[var(--text-muted)] animate-pulse">
+    Initializing local browser engine (0 KB server upload)...
   </div>
 );
 
@@ -28,11 +28,21 @@ const ConverterEngine = dynamic(() => import('@/components/engines/ConverterEngi
 const MediaEngine = dynamic(() => import('@/components/engines/MediaEngine'), { loading: EngineLoader });
 const GeneratorEngine = dynamic(() => import('@/components/engines/GeneratorEngine'), { loading: EngineLoader });
 
+function getWorkspaceDotColor(engine: string, slug: string): string {
+  if (engine === 'pdf') return '#F43F5E';
+  if (slug.includes('passport')) return '#F59E0B';
+  if (engine === 'image' || engine === 'media') return '#0EA5E9';
+  if (engine === 'developer' || engine === 'data' || engine === 'generator') return '#8B5CF6';
+  if (engine === 'calculator') return '#10B981';
+  return '#6366F1';
+}
+
 export default function ToolHost({ tool }: { tool: ToolDef }) {
   const pinnedSlugs = usePinnedSlugs();
   const isPinned = pinnedSlugs.includes(tool.slug);
   const [shared, setShared] = useState(false);
   const { payload, clearWorkflowPayload } = useWorkflowStore();
+  const dotColor = getWorkspaceDotColor(tool.engine, tool.slug);
 
   useEffect(() => {
     recordRecentSlug(tool.slug);
@@ -83,67 +93,76 @@ export default function ToolHost({ tool }: { tool: ToolDef }) {
   };
 
   return (
-    <div className="space-y-4">
-      {/* Tool Header Utility bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4">
+      {/* Precision Workspace Shell Header Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[var(--border-subtle)]">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60">
-            <Sparkles className="w-3.5 h-3.5" /> Client-Side Engine
+          <span className="h-8 inline-flex items-center gap-2 px-2.5 rounded-lg text-xs font-medium bg-[var(--bg-canvas)] text-[var(--text-primary)] border border-[var(--border-subtle)]">
+            <span
+              className="w-1.5 h-1.5 rounded-full shrink-0"
+              style={{ backgroundColor: dotColor }}
+            />
+            <Terminal className="w-3.5 h-3.5 text-[var(--text-muted)]" />
+            <span>Client-Side Engine</span>
           </span>
           <PrivacyVerifierBadge toolTitle={tool.title} />
-          <span className="text-xs text-neutral-400 font-mono px-1">ID: #{tool.id}</span>
+          <span className="text-[11px] text-[var(--text-muted)] font-mono px-1.5">
+            ID #{tool.id}
+          </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={handlePin}
-            className={`min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+            className={`h-8 px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
               isPinned
-                ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300'
-                : 'bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-amber-400'
+                ? 'bg-[#F59E0B]/10 border-[#F59E0B]/40 text-[#F59E0B]'
+                : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-focus)] hover:text-[var(--text-primary)]'
             }`}
-            title={isPinned ? 'Unpin from homepage workspace' : 'Pin to My Pinned Tools on homepage'}
+            title={isPinned ? 'Unpin from workspace dock' : 'Pin to workspace dock'}
           >
-            <Star className={`w-4 h-4 ${isPinned ? 'fill-amber-500 text-amber-500' : ''}`} />
-            <span>{isPinned ? 'Pinned ★' : 'Pin Tool'}</span>
+            <Star className={`w-3.5 h-3.5 ${isPinned ? 'fill-[#F59E0B] text-[#F59E0B]' : ''}`} />
+            <span>{isPinned ? 'Pinned' : 'Pin'}</span>
           </button>
           <button
             type="button"
             onClick={handleShare}
-            className="min-h-[44px] px-3.5 py-2 rounded-xl border bg-white dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
-            title="Copy tool link"
+            className="h-8 px-3 rounded-lg border bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-focus)] hover:text-[var(--text-primary)] text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
+            title="Copy permalink"
           >
-            {shared ? <Check className="w-4 h-4 text-emerald-500" /> : <Share2 className="w-4 h-4" />}
+            {shared ? <Check className="w-3.5 h-3.5 text-[#10B981]" /> : <Share2 className="w-3.5 h-3.5" />}
             <span>{shared ? 'Copied' : 'Share'}</span>
           </button>
         </div>
       </div>
 
-      {/* Active In-Memory File Bus Notification */}
+      {/* Active In-Memory File Bus Banner */}
       {payload && (payload.files.length > 0 || payload.textPayload) && (
-        <div className="p-3.5 rounded-2xl border border-indigo-200 dark:border-indigo-800/70 bg-indigo-50/70 dark:bg-indigo-950/40 flex items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2 text-indigo-800 dark:text-indigo-200 font-semibold min-w-0">
-            <Workflow className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
+        <div className="px-3.5 py-2.5 rounded-lg border border-[#3B82F6]/30 bg-[#3B82F6]/10 flex items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-[var(--text-primary)] font-medium min-w-0">
+            <Workflow className="w-4 h-4 shrink-0 text-[#3B82F6]" />
             <span className="truncate">
-              Piped in-memory from <strong>{payload.sourceToolSlug}</strong>:{' '}
-              {payload.files.length > 0
-                ? `${payload.files.length} file${payload.files.length > 1 ? 's' : ''} (${payload.files.map((f) => f.name).join(', ')})`
-                : 'JSON / Text payload loaded'}
+              Piped from <span className="font-mono text-[#3B82F6]">{payload.sourceToolSlug}</span>:{' '}
+              <span className="font-mono text-[var(--text-secondary)]">
+                {payload.files.length > 0
+                  ? `${payload.files.length} file${payload.files.length > 1 ? 's' : ''} (${payload.files.map((f) => f.name).join(', ')})`
+                  : 'Text / JSON payload loaded'}
+              </span>
             </span>
           </div>
           <button
             type="button"
             onClick={clearWorkflowPayload}
             aria-label="Clear piped workflow payload"
-            className="p-1.5 rounded-lg text-indigo-500 hover:bg-indigo-100 dark:hover:bg-indigo-900 cursor-pointer shrink-0"
+            className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* Lazy-Loaded Engine Container */}
+      {/* Lazy-Loaded Local Engine */}
       {renderEngine()}
     </div>
   );

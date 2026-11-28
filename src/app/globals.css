@@ -1,23 +1,122 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+[data-theme="dark"],
+.dark {
+  --bg-canvas: #09090B;
+  --bg-surface: #111114;
+  --bg-surface-hover: #18181C;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-focus: rgba(255, 255, 255, 0.22);
+  --text-primary: #FAFAFA;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --accent-primary: #3B82F6;
+  --accent-privacy: #10B981;
+  --spotlight-surface: rgba(255, 255, 255, 0.045);
+  --spotlight-border: rgba(255, 255, 255, 0.22);
+  --ws-pdf: #F43F5E;
+  --ws-image: #0EA5E9;
+  --ws-passport: #F59E0B;
+  --ws-dev: #8B5CF6;
+  --ws-finance: #10B981;
+  --ws-land: #6366F1;
+  color-scheme: dark;
 }
 
-.dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+[data-theme="light"] {
+  --bg-canvas: #FAFAFA;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #F4F4F5;
+  --border-subtle: #E4E4E7;
+  --border-focus: #A1A1AA;
+  --text-primary: #09090B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --accent-primary: #3B82F6;
+  --accent-privacy: #10B981;
+  --spotlight-surface: rgba(9, 9, 11, 0.025);
+  --spotlight-border: rgba(9, 9, 11, 0.16);
+  --ws-pdf: #F43F5E;
+  --ws-image: #0EA5E9;
+  --ws-passport: #F59E0B;
+  --ws-dev: #8B5CF6;
+  --ws-finance: #10B981;
+  --ws-land: #6366F1;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-hover: var(--bg-surface-hover);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-focus: var(--border-focus);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-privacy: var(--accent-privacy);
+  --font-sans: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, monospace;
 }
 
 html {
   overflow-x: clip;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
   overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.025em;
+}
+
+.font-mono,
+kbd,
+code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Precision Bento Card Radial Spotlight (cursor tracked via CSS variables) */
+.spotlight-card {
+  position: relative;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  transition: border-color 180ms ease;
+}
+
+.spotlight-card:hover {
+  border-color: var(--border-focus);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mouse-x, 50%) var(--mouse-y, 0%),
+    var(--spotlight-surface),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
+  pointer-events: none;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
 }

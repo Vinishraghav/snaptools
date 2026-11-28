@@ -7,82 +7,58 @@ import { TOTAL_TOOLS_LABEL } from '@/data/catalogMeta';
 interface LogoProps {
   className?: string;
   showTagline?: boolean;
+  showPwaPill?: boolean;
 }
 
-export default function Logo({ className = '', showTagline = false }: LogoProps) {
+export default function Logo({
+  className = '',
+  showTagline = false,
+  showPwaPill = false,
+}: LogoProps) {
   return (
-    <Link href="/" className={`flex items-center gap-3 group ${className}`}>
-      {/* Bespoke Handcrafted Geometric Brandmark */}
-      <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 via-orange-500 to-rose-500 p-0.5 shadow-md shadow-orange-500/20 group-hover:scale-105 group-hover:shadow-lg group-hover:shadow-orange-500/30 transition-all duration-300">
-        <div className="w-full h-full bg-neutral-950 rounded-[14px] flex items-center justify-center p-2">
-          {/* Custom interlocking craft icon (S-fold + precision tool notch) */}
-          <svg
-            viewBox="0 0 32 32"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="w-full h-full"
-          >
-            {/* Top folded ribbon */}
-            <path
-              d="M6 10C6 7.79086 7.79086 6 10 6H22C24.2091 6 26 7.79086 26 10V14C26 16.2091 24.2091 18 22 18H14"
-              stroke="url(#snapGrad1)"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            {/* Bottom interlocking ribbon */}
-            <path
-              d="M26 22C26 24.2091 24.2091 26 22 26H10C7.79086 26 6 24.2091 6 22V18C6 15.7909 7.79086 14 10 14H18"
-              stroke="url(#snapGrad2)"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            {/* Center spark / precision craft accent */}
-            <circle cx="16" cy="16" r="2.2" fill="#FBBF24" />
-            <defs>
-              <linearGradient
-                id="snapGrad1"
-                x1="6"
-                y1="6"
-                x2="26"
-                y2="18"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#F59E0B" />
-                <stop offset="1" stopColor="#EF4444" />
-              </linearGradient>
-              <linearGradient
-                id="snapGrad2"
-                x1="26"
-                y1="26"
-                x2="6"
-                y2="14"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#EF4444" />
-                <stop offset="1" stopColor="#F59E0B" />
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
+    <Link href="/" className={`inline-flex items-center gap-2.5 group shrink-0 ${className}`}>
+      {/* Minimalist Geometric Vector Mark */}
+      <div className="relative w-7 h-7 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] group-hover:border-[var(--border-focus)] flex items-center justify-center p-1.5 transition-colors">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="w-full h-full"
+          aria-hidden="true"
+        >
+          <path
+            d="M5 8.5C5 6.84315 6.34315 5.5 8 5.5H16.5C18.1569 5.5 19.5 6.84315 19.5 8.5V10.5C19.5 12.1569 18.1569 13.5 16.5 13.5H10.5"
+            stroke="currentColor"
+            className="text-[var(--text-primary)]"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+          />
+          <path
+            d="M19 15.5C19 17.1569 17.6569 18.5 16 18.5H7.5C5.84315 18.5 4.5 17.1569 4.5 15.5V13.5C4.5 11.8431 5.84315 10.5 7.5 10.5H13.5"
+            stroke="#3B82F6"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+          />
+          <circle cx="12" cy="12" r="1.4" fill="#10B981" />
+        </svg>
       </div>
 
-      {/* Brand Wordmark */}
+      {/* Wordmark & Optional Subtitle / Pill */}
       <div className="flex flex-col">
-        <div className="flex items-center gap-1.5">
-          <span className="font-extrabold text-xl tracking-tight text-neutral-900 dark:text-white font-sans">
-            Snap<span className="text-amber-500">Tools</span>
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-[15px] tracking-[-0.025em] text-[var(--text-primary)]">
+            SnapTools
           </span>
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1" />
+          {showPwaPill && (
+            <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[10px] font-mono tracking-tight text-[var(--text-secondary)]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+              OFFLINE PWA
+            </span>
+          )}
         </div>
-        {showTagline ? (
-          <span className="text-[11px] text-neutral-500 dark:text-neutral-400 font-medium">
-            {TOTAL_TOOLS_LABEL} Fast &amp; Private Micro-Tools
-          </span>
-        ) : (
-          <span className="text-[10px] text-neutral-400 font-mono tracking-wider uppercase">
-            100% Private &bull; No Uploads
+        {showTagline && (
+          <span className="text-[11px] text-[var(--text-muted)] font-mono">
+            {TOTAL_TOOLS_LABEL} Local Client Utilities
           </span>
         )}
       </div>

@@ -163,16 +163,16 @@ export default async function LocalizedToolPage({ params }: LocalizedToolProps) 
       </div>
 
       {/* Tool Heading */}
-      <div className="space-y-3">
-        <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+      <div className="space-y-2.5">
+        <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono bg-[#10B981]/10 text-[#10B981] border border-[#10B981]/30">
           <span>{dict.privacyBadge}</span>
           <span>&bull;</span>
-          <span className="font-mono">#{tool.id}</span>
+          <span>#{tool.id}</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-neutral-950 dark:text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] tracking-[-0.025em]">
           {tool.title}
         </h1>
-        <p className="text-base text-neutral-600 dark:text-neutral-400 max-w-3xl leading-relaxed">
+        <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-3xl leading-relaxed">
           {dict.descriptionTemplate(tool.title, tool.description)}
         </p>
       </div>
@@ -183,21 +183,21 @@ export default async function LocalizedToolPage({ params }: LocalizedToolProps) 
         <ToolHost tool={tool} />
       </section>
 
-      <article className="bg-white dark:bg-neutral-900 rounded-3xl border border-neutral-200 dark:border-neutral-800 p-6 md:p-10 space-y-8 shadow-sm">
+      <article className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] p-6 md:p-8 space-y-7">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="space-y-4">
-            <h2 className="text-lg font-bold text-neutral-950 dark:text-white flex items-center gap-2">
-              <CheckCircle className="w-5 h-5 text-emerald-500" /> {dict.privacyBadge}
+          <div className="space-y-3">
+            <h2 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2">
+              <CheckCircle className="w-4 h-4 text-[#10B981]" /> {dict.privacyBadge}
             </h2>
-            <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
               {tool.seoTechnicalNote}
             </p>
           </div>
-          <div className="space-y-4">
-            <h2 className="text-lg font-bold text-neutral-950 dark:text-white">
+          <div className="space-y-3">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
               {dict.howToHeading}
             </h2>
-            <ol className="space-y-2 text-sm text-neutral-600 dark:text-neutral-400 list-decimal list-inside">
+            <ol className="space-y-2 text-sm text-[var(--text-secondary)] list-decimal list-inside">
               {tool.howToUse.map((step, i) => (
                 <li key={i}>{step}</li>
               ))}
@@ -206,16 +206,16 @@ export default async function LocalizedToolPage({ params }: LocalizedToolProps) 
         </div>
 
         <div>
-          <h2 className="text-xl font-bold text-neutral-950 dark:text-white mb-4 flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-blue-600" /> {dict.faqHeading}
+          <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-4 flex items-center gap-2">
+            <HelpCircle className="w-4 h-4 text-[#3B82F6]" /> {dict.faqHeading}
           </h2>
-          <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
+          <div className="divide-y divide-[var(--border-subtle)]">
             {tool.faqs.map((faq, idx) => (
-              <div key={idx} className="py-4 space-y-1.5">
-                <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">
+              <div key={idx} className="py-3.5 space-y-1">
+                <h3 className="text-sm font-medium text-[var(--text-primary)]">
                   {faq.question}
                 </h3>
-                <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   {faq.answer}
                 </p>
               </div>
@@ -231,10 +231,10 @@ export default async function LocalizedToolPage({ params }: LocalizedToolProps) 
           {prevTool ? (
             <Link
               href={`/${locale}/tools/${prevTool.slug}`}
-              className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex items-center gap-2"
+              className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] flex items-center gap-2 transition"
             >
-              <ChevronLeft className="w-4 h-4 shrink-0" />
-              <span className="font-bold truncate">{prevTool.title}</span>
+              <ChevronLeft className="w-4 h-4 shrink-0 text-[var(--text-muted)]" />
+              <span className="font-medium text-[var(--text-primary)] truncate">{prevTool.title}</span>
             </Link>
           ) : (
             <div />
@@ -242,10 +242,10 @@ export default async function LocalizedToolPage({ params }: LocalizedToolProps) 
           {nextTool && (
             <Link
               href={`/${locale}/tools/${nextTool.slug}`}
-              className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex items-center justify-end gap-2"
+              className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] flex items-center justify-end gap-2 transition"
             >
-              <span className="font-bold truncate">{nextTool.title}</span>
-              <ChevronRight className="w-4 h-4 shrink-0" />
+              <span className="font-medium text-[var(--text-primary)] truncate">{nextTool.title}</span>
+              <ChevronRight className="w-4 h-4 shrink-0 text-[var(--text-muted)]" />
             </Link>
           )}
         </nav>
@@ -253,15 +253,15 @@ export default async function LocalizedToolPage({ params }: LocalizedToolProps) 
 
       {relatedTools.length > 0 && (
         <section className="space-y-4">
-          <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
             {dict.relatedHeading}
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             {relatedTools.map((rt) => (
               <Link
                 key={rt.slug}
                 href={`/${locale}/tools/${rt.slug}`}
-                className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-500 transition text-xs font-bold"
+                className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] text-[var(--text-primary)] hover:text-[#3B82F6] transition text-xs font-medium truncate"
               >
                 {rt.title}
               </Link>

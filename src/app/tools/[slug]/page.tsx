@@ -192,16 +192,16 @@ export default async function ToolPage({ params }: ToolPageProps) {
 
       {/* Breadcrumb Navigation + Multi-Language Hreflang Links */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
-          <Link href="/" className="hover:text-blue-600 transition">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]">
+          <Link href="/" className="hover:text-[var(--text-primary)] transition">
             SnapTools Home
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <Link href={`/category/${tool.category}`} className="hover:text-blue-600 transition">
+          <Link href={`/category/${tool.category}`} className="hover:text-[var(--text-primary)] transition">
             {tool.categoryName}
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <span className="font-semibold text-neutral-800 dark:text-neutral-200 truncate max-w-xs">
+          <span className="font-medium text-[var(--text-primary)] truncate max-w-xs">
             {tool.title}
           </span>
         </nav>
@@ -211,7 +211,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
             <Link
               key={loc}
               href={`/${loc}/tools/${tool.slug}`}
-              className="px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 hover:bg-blue-600 hover:text-white text-neutral-600 dark:text-neutral-300 font-bold uppercase transition"
+              className="px-2 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] uppercase transition"
             >
               {loc}
             </Link>
@@ -219,23 +219,21 @@ export default async function ToolPage({ params }: ToolPageProps) {
         </nav>
       </div>
 
-      {/* Keyword-Rich Tool Hero Header */}
-      <div className="space-y-3">
-        <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60">
+      {/* Precision Tool Hero Header */}
+      <div className="space-y-2.5">
+        <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
           <span>{tool.categoryName}</span>
           <span>&bull;</span>
-          <span className="text-neutral-400 font-mono">Tool #{tool.id}</span>
+          <span className="text-[var(--text-muted)]">#{tool.id}</span>
           <span>&bull;</span>
-          <span className="text-emerald-600 dark:text-emerald-400 font-medium">
-            {SITE_BRAND_FULL} Offline Utility
-          </span>
+          <span className="text-[#10B981]">Offline Zero-Upload</span>
         </div>
 
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-neutral-950 dark:text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] tracking-[-0.025em]">
           {tool.title}
         </h1>
 
-        <p className="text-base text-neutral-600 dark:text-neutral-400 max-w-3xl leading-relaxed">
+        <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-3xl leading-relaxed">
           {tool.description}
         </p>
       </div>
@@ -252,7 +250,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
       <AdSlot slotId={`tool-mid-${tool.id}`} format="horizontal" />
 
       {/* Server-Rendered Programmatic SEO Guide, Technical Notes & Schema-Matched FAQs */}
-      <article className="bg-white dark:bg-neutral-900 rounded-3xl border border-neutral-200 dark:border-neutral-800 p-6 md:p-10 space-y-8 shadow-sm">
+      <article className="bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-subtle)] p-6 md:p-8 space-y-7">
         <div className="space-y-2.5">
           <h2 className="text-xl font-bold text-neutral-950 dark:text-white">
             About {tool.title} on {SITE_BRAND_FULL}
@@ -292,11 +290,11 @@ export default async function ToolPage({ params }: ToolPageProps) {
         </div>
 
         {/* Next Step in Workflow (Crawlable Contextual Internal Links) */}
-        <div className="p-5 rounded-2xl border border-blue-200/70 dark:border-blue-900/50 bg-blue-50/40 dark:bg-blue-950/20 space-y-2.5">
-          <h3 className="text-sm font-bold text-neutral-900 dark:text-white">
+        <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] space-y-2.5">
+          <h3 className="text-xs font-semibold text-[var(--text-primary)]">
             Next Step in Workflow (In-Memory Browser Piping)
           </h3>
-          <div className="flex flex-wrap gap-2 text-xs font-semibold">
+          <div className="flex flex-wrap gap-2 text-xs font-mono">
             {(tool.category === 'pdf-tools'
               ? [
                   { label: 'PDF to JPG Converter', href: '/tools/pdf-to-jpg-converter' },
@@ -323,7 +321,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
                 <Link
                   key={w.href}
                   href={w.href}
-                  className="px-3 py-1.5 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 hover:border-blue-500 text-blue-700 dark:text-blue-300 transition"
+                  className="px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-focus)] text-[#3B82F6] transition"
                 >
                   {w.label} &rarr;
                 </Link>
@@ -332,15 +330,15 @@ export default async function ToolPage({ params }: ToolPageProps) {
         </div>
 
         {/* Use Cases & Semantic Tags */}
-        <div className="p-6 rounded-2xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 space-y-3">
-          <h3 className="text-sm font-bold text-neutral-900 dark:text-white flex items-center gap-2">
-            <Search className="w-4 h-4 text-blue-600" /> Supported Workflows &amp; Common Searches
+        <div className="p-5 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-3">
+          <h3 className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-2">
+            <Search className="w-3.5 h-3.5 text-[#3B82F6]" /> Supported Workflows &amp; Common Searches
           </h3>
-          <div className="flex flex-wrap gap-2 text-xs">
+          <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
             {(tool.useCases || tool.keywords).map((tag, i) => (
               <span
                 key={i}
-                className="px-3 py-1 rounded-lg bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-neutral-600 dark:text-neutral-400"
+                className="px-2.5 py-1 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"
               >
                 {tag}
               </span>
@@ -350,16 +348,16 @@ export default async function ToolPage({ params }: ToolPageProps) {
 
         {/* Schema-Matched FAQ Section */}
         <div>
-          <h2 className="text-xl font-bold text-neutral-950 dark:text-white mb-4 flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-blue-600" /> Frequently Asked Questions
+          <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-4 flex items-center gap-2">
+            <HelpCircle className="w-4 h-4 text-[#3B82F6]" /> Frequently Asked Questions
           </h2>
-          <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
+          <div className="divide-y divide-[var(--border-subtle)]">
             {tool.faqs.map((faq, idx) => (
-              <div key={idx} className="py-4 space-y-1.5">
-                <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">
+              <div key={idx} className="py-3.5 space-y-1">
+                <h3 className="text-sm font-medium text-[var(--text-primary)]">
                   {faq.question}
                 </h3>
-                <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
+                <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
                   {faq.answer}
                 </p>
               </div>
@@ -380,12 +378,12 @@ export default async function ToolPage({ params }: ToolPageProps) {
           {prevTool ? (
             <Link
               href={`/tools/${prevTool.slug}`}
-              className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-500 transition flex items-center gap-3 text-xs"
+              className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] transition flex items-center gap-3 text-xs"
             >
-              <ChevronLeft className="w-4 h-4 text-neutral-400 shrink-0" />
+              <ChevronLeft className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
               <div className="min-w-0">
-                <div className="text-[10px] uppercase font-bold text-neutral-400">Previous Utility</div>
-                <div className="font-bold text-neutral-900 dark:text-white truncate">{prevTool.title}</div>
+                <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Previous Utility</div>
+                <div className="font-medium text-[var(--text-primary)] truncate">{prevTool.title}</div>
               </div>
             </Link>
           ) : (
@@ -394,13 +392,13 @@ export default async function ToolPage({ params }: ToolPageProps) {
           {nextTool && (
             <Link
               href={`/tools/${nextTool.slug}`}
-              className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-500 transition flex items-center justify-end gap-3 text-xs text-right"
+              className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] transition flex items-center justify-end gap-3 text-xs text-right"
             >
               <div className="min-w-0">
-                <div className="text-[10px] uppercase font-bold text-neutral-400">Next Utility</div>
-                <div className="font-bold text-neutral-900 dark:text-white truncate">{nextTool.title}</div>
+                <div className="text-[10px] font-mono uppercase text-[var(--text-muted)]">Next Utility</div>
+                <div className="font-medium text-[var(--text-primary)] truncate">{nextTool.title}</div>
               </div>
-              <ChevronRight className="w-4 h-4 text-neutral-400 shrink-0" />
+              <ChevronRight className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
             </Link>
           )}
         </nav>
@@ -410,44 +408,44 @@ export default async function ToolPage({ params }: ToolPageProps) {
       {relatedTools.length > 0 && (
         <section className="space-y-4 pt-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
+            <h2 className="text-base font-semibold text-[var(--text-primary)]">
               Related {tool.categoryName} Micro-Tools
             </h2>
-            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
+            <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
               <Link
                 href={`/category/${tool.category}`}
-                className="text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
+                className="text-[#3B82F6] hover:underline flex items-center gap-1"
               >
                 All {tool.categoryName} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
                 href="/directory"
-                className="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline flex items-center gap-1"
               >
                 <BookOpen className="w-3.5 h-3.5" /> A&ndash;Z Directory ({TOTAL_TOOLS_LABEL})
               </Link>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             {relatedTools.map((rt) => (
               <Link
                 key={rt.slug}
                 href={`/tools/${rt.slug}`}
-                className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-500 hover:shadow-md transition group flex flex-col justify-between"
+                className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] transition group flex flex-col justify-between"
               >
                 <div>
-                  <span className="text-[10px] text-neutral-400 font-mono">#{rt.id}</span>
-                  <h3 className="text-xs font-bold text-neutral-900 dark:text-white group-hover:text-blue-600 transition truncate mt-1">
+                  <span className="text-[10px] text-[var(--text-muted)] font-mono">#{rt.id}</span>
+                  <h3 className="text-xs font-medium text-[var(--text-primary)] group-hover:text-[#3B82F6] transition truncate mt-1">
                     {rt.title}
                   </h3>
-                  <p className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-2 mt-1">
+                  <p className="text-[11px] text-[var(--text-secondary)] line-clamp-2 mt-1">
                     {rt.description}
                   </p>
                 </div>
-                <div className="mt-3 pt-2 border-t border-neutral-100 dark:border-neutral-800 text-[11px] font-semibold text-blue-600 flex items-center justify-between">
+                <div className="mt-3 pt-2 border-t border-[var(--border-subtle)] text-[11px] font-medium text-[#3B82F6] flex items-center justify-between">
                   <span>Open Tool</span>
-                  <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
+                  <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition" />
                 </div>
               </Link>
             ))}

@@ -60,43 +60,41 @@ export default function WorkflowChainBar({
   if (actions.length === 0) return null;
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl border border-blue-200/90 dark:border-blue-900/60 bg-gradient-to-r from-blue-50/80 via-indigo-50/60 to-violet-50/70 dark:from-blue-950/35 dark:via-indigo-950/25 dark:to-neutral-950 space-y-3">
-      {/* Visual RAM Pipeline Indicator */}
+    <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-extrabold text-blue-900 dark:text-blue-200">
-          <Workflow className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" />
-          <span>Chain Next Tool in Browser RAM &mdash; Zero Re-Upload</span>
+        <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+          <Workflow className="w-3.5 h-3.5 shrink-0 text-[#3B82F6]" />
+          <span>Chain Next Tool in Browser RAM</span>
         </div>
-        <div className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold px-2.5 py-1 rounded-full bg-white/80 dark:bg-neutral-900/80 border border-blue-200/70 dark:border-blue-800 text-emerald-700 dark:text-emerald-300">
+        <div className="inline-flex items-center gap-1.5 text-[10px] font-mono px-2 py-0.5 rounded border border-[#10B981]/30 bg-[#10B981]/10 text-[#10B981]">
           <Cpu className="w-3 h-3" /> In-Memory File Bus &bull; 0 KB Sent
         </div>
       </div>
 
-      {/* Pipeline Step Visualizer */}
-      <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100/80 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
-          <CheckCircle2 className="w-3 h-3" /> Local Output Ready
+      <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-secondary)]">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#10B981]/25 bg-[#10B981]/10 text-[#10B981] font-mono">
+          <CheckCircle2 className="w-3 h-3" /> Ready in RAM
         </span>
-        <ArrowRight className="w-3.5 h-3.5 text-blue-500" />
-        <span className="text-neutral-700 dark:text-neutral-300">
-          Click any next step below to auto-load your file immediately:
-        </span>
+        <ArrowRight className="w-3 h-3 text-[var(--text-muted)]" />
+        <span>Pipe local output directly into:</span>
       </div>
 
-      {/* Pipe Action Buttons + Crawlable Fallback Anchors */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {actions.map((action) => {
           const href = action.target.startsWith('/') ? action.target : `/tools/${action.target}`;
           return (
-            <div key={action.target} className="inline-flex items-center rounded-xl overflow-hidden shadow-xs border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900">
+            <div
+              key={action.target}
+              className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] transition"
+            >
               <button
                 type="button"
                 disabled={disabled}
                 onClick={() => onPipe(action.target)}
-                className="min-h-[44px] px-3.5 py-2 hover:bg-blue-50 dark:hover:bg-blue-950/50 hover:text-blue-600 dark:hover:text-blue-400 text-xs font-semibold text-neutral-800 dark:text-neutral-200 flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40"
+                className="h-8 px-3 hover:bg-[var(--bg-surface-hover)] text-xs font-medium text-[var(--text-primary)] flex items-center gap-1.5 transition cursor-pointer disabled:opacity-40 rounded-lg"
               >
                 <span>{action.label}</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0 text-blue-500" />
+                <ArrowRight className="w-3 h-3 shrink-0 text-[#3B82F6]" />
               </button>
               <Link
                 href={href}

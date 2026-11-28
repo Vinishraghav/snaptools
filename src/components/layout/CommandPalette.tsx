@@ -20,6 +20,7 @@ import {
 import { TOTAL_TOOLS_LABEL } from '@/data/catalogMeta';
 import { SearchToolItem } from '@/data/clientCatalog';
 import { getToolBenefitDescription } from '@/lib/toolDescriptions';
+import { fuzzyScoreTool } from '@/lib/fuzzySearch';
 import {
   usePinnedSlugs,
   useRecentSlugs,
@@ -44,7 +45,7 @@ const FILTER_TABS: FilterTab[] = [
   },
   {
     id: 'land',
-    label: 'Land & Units',
+    label: 'Units & Land',
     categories: ['construction-home-land-measurement', 'unit-measurement-converters'],
   },
   {
@@ -53,89 +54,6 @@ const FILTER_TABS: FilterTab[] = [
     categories: ['developer-code-formatters', 'data-csv-spreadsheet', 'cryptography-security-networking'],
   },
 ];
-
-const SYNONYMS: Record<string, string[]> = {
-  cent: ['indian-land-area', 'land', 'area', 'cent'],
-  ground: ['indian-land-area', 'ground', 'sq-feet'],
-  patta: ['indian-land-area', 'land', 'bigha', 'guntha'],
-  bigha: ['indian-land-area', 'bigha'],
-  guntha: ['indian-land-area', 'guntha'],
-  kanal: ['indian-land-area', 'kanal', 'marla'],
-  marla: ['indian-land-area', 'marla', 'kanal'],
-  '20kb': ['compress-image-to-20kb', '20kb', 'passport', 'signature'],
-  '50kb': ['compress-image-to-50kb', '50kb', 'passport'],
-  '100kb': ['compress-image-to-100kb', '100kb', 'pdf'],
-  gst: ['gst', 'invoice', 'tax'],
-  upsc: ['passport', 'compress', 'resizer', 'pdf-compressor'],
-  tnpsc: ['passport', 'compress', 'resizer', 'pdf-compressor'],
-  ssc: ['passport', 'compress', 'resizer'],
-  ibps: ['passport', 'compress', 'resizer'],
-  sbi: ['passport', 'compress', 'emi', 'ppf'],
-  pan: ['passport', 'resizer', '20kb'],
-  itr: ['income-tax', 'salary', 'tax'],
-  regime: ['income-tax', 'indian-income-tax'],
-  webp: ['webp', 'jpg-png-to-webp'],
-  exif: ['exif', 'gps'],
-  ts: ['typescript', 'json-to-typescript'],
-};
-
-function fuzzyScoreTool(query: string, tool: SearchToolItem): number {
-  const q = query.toLowerCase().trim();
-  if (!q) return 0;
-
-  const titleL = tool.title.toLowerCase();
-  const slugL = tool.slug.toLowerCase();
-  const catL = tool.categoryName.toLowerCase();
-
-  let score = 0;
-  if (titleL === q || slugL === q) score += 260;
-
-  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const wordRe = new RegExp(`(?:^|\\b|-)${escaped}(?:\\b|-|$)`);
-  if (wordRe.test(titleL)) score += 170;
-  else if (wordRe.test(slugL)) score += 150;
-  else if (titleL.startsWith(q)) score += 75;
-  else if (titleL.includes(q)) score += 45;
-  else if (slugL.includes(q)) score += 35;
-  if (catL.includes(q)) score += 20;
-
-  const tokens = q.split(/\s+/).filter(Boolean);
-  for (const tok of tokens) {
-    const tokEsc = tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const tokWordRe = new RegExp(`(?:^|\\b|-)${tokEsc}(?:\\b|-|$)`);
-    if (tokWordRe.test(titleL)) score += 70;
-    else if (SYNONYMS[tok]?.some((syn) => slugL.startsWith(syn) || slugL.includes(syn))) {
-      score += 110;
-    } else if (titleL.includes(tok)) score += 25;
-    else if (slugL.includes(tok)) score += 18;
-    else if (tok.length >= 3) {
-      // Ordered fuzzy character subsequence check for typo tolerance
-      let ti = 0;
-      for (let i = 0; i < titleL.length && ti < tok.length; i++) {
-        if (titleL[i] === tok[ti]) ti++;
-      }
-      if (ti === tok.length) {
-        score += 12;
-      } else if (tok.length >= 4) {
-        // Allow 1 missing char anywhere inside token
-        let matchedChars = 0;
-        let idx = 0;
-        for (const ch of tok) {
-          const found = slugL.indexOf(ch, idx);
-          if (found !== -1) {
-            matchedChars++;
-            idx = found + 1;
-          }
-        }
-        if (matchedChars >= tok.length - 1) score += 8;
-      }
-    }
-  }
-
-  // Prefer core utility IDs slightly when tied
-  if (score > 0 && tool.id <= 1050) score += 5;
-  return score;
-}
 
 interface QuickAction {
   id: string;
@@ -149,46 +67,46 @@ interface QuickAction {
 const QUICK_ACTIONS: QuickAction[] = [
   {
     id: 'qa-gst-studio',
-    label: 'Open GST Studio (Invoice PDF)',
-    hint: 'Create A4 CGST/SGST invoices offline',
-    keywords: 'open gst studio invoice pdf billing',
+    label: 'Open Global Tax & VAT Invoice Studio',
+    hint: 'Generate A4 PDFs with Sales Tax, VAT or GST splits',
+    keywords: 'open gst vat invoice studio pdf billing',
     kind: 'navigate',
     href: '/studio/invoice',
   },
   {
     id: 'qa-sign-studio',
     label: 'Open Signature & PDF Signer',
-    hint: 'Draw/type signatures & stamp any PDF',
-    keywords: 'open signature pad sign pdf exam',
+    hint: 'Draw or type signatures and stamp local PDFs',
+    keywords: 'open signature pad sign pdf',
     kind: 'navigate',
     href: '/studio/signature',
   },
   {
     id: 'qa-land-matrix',
-    label: 'Open Unified Indian Land Matrix',
-    hint: 'Cent, Ground, Bigha, Guntha, Acre converter',
-    keywords: 'land area converter cent ground bigha patta',
+    label: 'Open Universal Unit & Land Matrix',
+    hint: 'Acres, Hectares, Sq Ft, Cent, Ground, Bigha converter',
+    keywords: 'land area converter cent ground bigha acre hectare',
     kind: 'navigate',
     href: '/tools/indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla',
   },
   {
     id: 'qa-theme',
-    label: 'Toggle Dark/Light Mode',
-    hint: 'Switch theme instantly',
+    label: 'Toggle Dark / Light Theme',
+    hint: 'Switch between Obsidian Dark and Swiss Paper Light',
     keywords: 'toggle dark light mode theme appearance',
     kind: 'theme',
   },
   {
     id: 'qa-cache',
-    label: 'Clear Local Cache',
-    hint: 'Reset saved pins and recent history',
+    label: 'Clear Local Workspace Cache',
+    hint: 'Reset pinned utilities and local history',
     keywords: 'clear local cache reset history storage',
     kind: 'cache',
   },
   {
     id: 'qa-install',
-    label: 'Install Offline App (PWA)',
-    hint: 'Run calculators, converters & tools offline',
+    label: 'Install Offline PWA',
+    hint: 'Enable offline access across 25,694 tools',
     keywords: 'install offline app pwa desktop mobile',
     kind: 'install',
   },
@@ -253,14 +171,13 @@ export default function CommandPalette({
       const prioritySlugs = [
         ...pinnedSlugs,
         ...recentSlugs,
-        'image-compressor-lossy-lossless',
         'pdf-compressor-target-kb',
+        'image-compressor-lossy-lossless',
         'pdf-merge',
-        'indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla',
-        'indian-income-tax-calculator-new-vs-old-regime',
-        'home-loan-emi-calculator',
         'indian-passport-size-photo-maker-a4-sheet',
         'csv-to-json-converter',
+        'compound-interest-calculator',
+        'indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla',
       ];
       const unique: SearchToolItem[] = [];
       const seen = new Set<string>();
@@ -317,18 +234,16 @@ export default function CommandPalette({
       router.push(qa.href);
     } else if (qa.kind === 'theme') {
       onToggleTheme();
-      setStatusNotice(`Switched to ${isDark ? 'Light' : 'Dark'} Mode.`);
+      setStatusNotice(`Switched to ${isDark ? 'Swiss Paper Light' : 'Obsidian Dark'} Mode.`);
     } else if (qa.kind === 'cache') {
       clearLocalWorkspaceCache();
-      setStatusNotice('Cleared pinned tools & local recent history.');
+      setStatusNotice('Cleared pinned tools and recent history.');
     } else if (qa.kind === 'install') {
       const res = await triggerPwaInstall();
       setStatusNotice(
         res === 'installed'
-          ? 'SnapTools installed for offline use!'
-          : res === 'manual'
-            ? 'Use your browser menu ("Install App" / "Add to Home Screen") to install offline!'
-            : 'Install prompt opened.'
+          ? 'SnapTools installed for offline use.'
+          : 'Use your browser menu to install offline PWA.'
       );
     }
   };
@@ -368,17 +283,17 @@ export default function CommandPalette({
       role="dialog"
       aria-modal="true"
       aria-label="Global Command Palette"
-      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-start justify-center p-3 sm:p-6 md:pt-16"
+      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-start justify-center p-3 sm:p-6 md:pt-16"
       onClick={onClose}
     >
       <div
         onKeyDown={handleKeyDown}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl bg-white dark:bg-neutral-900 rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 overflow-hidden"
+        className="w-full max-w-2xl bg-[var(--bg-surface)] rounded-xl border border-[var(--border-focus)] shadow-[0_24px_80px_-16px_rgba(0,0,0,0.75)] overflow-hidden"
       >
-        {/* Search Input */}
-        <div className="flex items-center px-4 py-3 border-b border-neutral-200 dark:border-neutral-800 gap-2.5">
-          <Search className="w-5 h-5 text-blue-500 shrink-0" />
+        {/* Raycast Command Input */}
+        <div className="flex items-center px-4 py-3 border-b border-[var(--border-subtle)] gap-2.5">
+          <Search className="w-4 h-4 text-[#3B82F6] shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -387,15 +302,15 @@ export default function CommandPalette({
               setQuery(e.target.value);
               setActiveIndex(0);
             }}
-            placeholder={`Search ${TOTAL_TOOLS_LABEL} tools, "cent", "ground", "20kb", "gst", "upsc"...`}
-            className="w-full bg-transparent text-sm focus:outline-hidden text-neutral-900 dark:text-white placeholder-neutral-400"
+            placeholder={`Type a command or search ${TOTAL_TOOLS_LABEL} utilities (e.g. pdf 50kb, passport, json, vat)...`}
+            className="w-full bg-transparent text-sm focus:outline-hidden text-[var(--text-primary)] placeholder-[var(--text-muted)]"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Clear search query"
-              className="p-1.5 text-neutral-400 hover:text-neutral-600 cursor-pointer"
+              className="p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -403,14 +318,14 @@ export default function CommandPalette({
           <button
             type="button"
             onClick={onClose}
-            className="px-2 py-1 text-[10px] rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-500 font-mono cursor-pointer"
+            className="px-1.5 py-0.5 text-[10px] rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-muted)] font-mono cursor-pointer"
           >
             ESC
           </button>
         </div>
 
-        {/* Category Filter Tabs (Tab to cycle) */}
-        <div className="px-4 py-2 border-b border-neutral-100 dark:border-neutral-800/80 flex items-center gap-1.5 overflow-x-auto text-[11px]">
+        {/* Category Filter Tabs */}
+        <div className="px-3 py-2 border-b border-[var(--border-subtle)] flex items-center gap-1 overflow-x-auto text-[11px]">
           {FILTER_TABS.map((tab, idx) => (
             <button
               key={tab.id}
@@ -419,10 +334,10 @@ export default function CommandPalette({
                 setTabIdx(idx);
                 setActiveIndex(0);
               }}
-              className={`px-2.5 py-1 rounded-lg font-semibold whitespace-nowrap cursor-pointer transition ${
+              className={`px-2.5 py-1 rounded-md font-medium whitespace-nowrap cursor-pointer transition ${
                 tabIdx === idx
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700'
+                  ? 'bg-[#3B82F6] text-white'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]'
               }`}
             >
               {tab.label}
@@ -431,16 +346,16 @@ export default function CommandPalette({
         </div>
 
         {statusNotice && (
-          <div className="px-4 py-2 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold border-b border-emerald-200 dark:border-emerald-900">
+          <div className="px-4 py-2 bg-[#10B981]/10 text-[#10B981] text-xs font-mono border-b border-[#10B981]/20">
             {statusNotice}
           </div>
         )}
 
         {/* Unified Results & Quick Actions */}
-        <div ref={listRef} className="max-h-96 overflow-y-auto p-2.5 space-y-1">
+        <div ref={listRef} className="max-h-96 overflow-y-auto p-1.5 space-y-0.5">
           {rows.length === 0 ? (
-            <div className="py-10 text-center text-xs text-neutral-500">
-              No matches found for &ldquo;{query}&rdquo;. Try Tab to switch categories!
+            <div className="py-10 text-center text-xs text-[var(--text-muted)]">
+              No utilities matched &ldquo;{query}&rdquo;. Press Tab to switch category.
             </div>
           ) : (
             rows.map((row, idx) => {
@@ -456,25 +371,25 @@ export default function CommandPalette({
                     type="button"
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => executeRow(row)}
-                    className={`w-full text-left p-3 rounded-xl flex items-center justify-between gap-3 cursor-pointer transition ${
+                    className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center justify-between gap-3 cursor-pointer transition border ${
                       isSelected
-                        ? 'bg-blue-50 dark:bg-blue-950/60 border border-blue-300 dark:border-blue-800'
-                        : 'hover:bg-neutral-100 dark:hover:bg-neutral-800/70 border border-transparent'
+                        ? 'bg-[var(--bg-surface-hover)] border-[var(--border-focus)]'
+                        : 'border-transparent hover:bg-[var(--bg-surface-hover)]'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        {isPin && <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500 shrink-0" />}
-                        {!isPin && isRecent && <Clock className="w-3.5 h-3.5 text-blue-500 shrink-0" />}
-                        <span className="text-xs sm:text-sm font-bold text-neutral-900 dark:text-white truncate">
+                        {isPin && <Star className="w-3 h-3 fill-[#F59E0B] text-[#F59E0B] shrink-0" />}
+                        {!isPin && isRecent && <Clock className="w-3 h-3 text-[#3B82F6] shrink-0" />}
+                        <span className="text-xs font-medium text-[var(--text-primary)] truncate">
                           {tool.title}
                         </span>
                       </div>
-                      <p className="text-[11px] text-neutral-500 dark:text-neutral-400 line-clamp-1 mt-0.5">
+                      <p className="text-[11px] text-[var(--text-muted)] line-clamp-1 mt-0.5">
                         {getToolBenefitDescription(tool.title, tool.slug, tool.category)}
                       </p>
                     </div>
-                    <span className="text-[10px] px-2 py-1 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400 font-medium shrink-0">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] shrink-0">
                       {tool.categoryName}
                     </span>
                   </button>
@@ -501,25 +416,25 @@ export default function CommandPalette({
                   type="button"
                   onMouseEnter={() => setActiveIndex(idx)}
                   onClick={() => executeRow(row)}
-                  className={`w-full text-left p-3 rounded-xl flex items-center justify-between gap-3 cursor-pointer transition ${
+                  className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center justify-between gap-3 cursor-pointer transition border ${
                     isSelected
-                      ? 'bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-800'
-                      : 'hover:bg-neutral-100 dark:hover:bg-neutral-800/70 border border-transparent'
+                      ? 'bg-[var(--bg-surface-hover)] border-[var(--border-focus)]'
+                      : 'border-transparent hover:bg-[var(--bg-surface-hover)]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
-                      <Icon className="w-4 h-4" />
+                    <div className="w-6 h-6 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[#3B82F6] flex items-center justify-center shrink-0">
+                      <Icon className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-bold text-neutral-900 dark:text-white truncate">
+                      <div className="text-xs font-medium text-[var(--text-primary)] truncate">
                         {qa.label}
                       </div>
-                      <div className="text-[11px] text-neutral-500 truncate">{qa.hint}</div>
+                      <div className="text-[11px] text-[var(--text-muted)] truncate">{qa.hint}</div>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-100/80 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200 shrink-0">
-                    Action
+                  <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border border-[var(--border-subtle)] text-[var(--text-muted)] shrink-0">
+                    Command
                   </span>
                 </button>
               );
@@ -528,7 +443,7 @@ export default function CommandPalette({
         </div>
 
         {/* Keyboard Legend Footer */}
-        <div className="px-4 py-2 border-t border-neutral-100 dark:border-neutral-800 bg-neutral-50/70 dark:bg-neutral-950/70 flex flex-wrap items-center justify-between gap-2 text-[10px] text-neutral-500 font-mono">
+        <div className="px-4 py-2 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[var(--text-muted)] font-mono">
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1">
               <ArrowUp className="w-3 h-3" />
@@ -537,9 +452,9 @@ export default function CommandPalette({
             <span className="inline-flex items-center gap-1">
               <CornerDownLeft className="w-3 h-3" /> Open
             </span>
-            <span>Tab Filter Category</span>
+            <span>Tab Filter</span>
           </div>
-          <span>Esc Close</span>
+          <span>0 KB Uploaded &bull; Local Mode</span>
         </div>
       </div>
     </div>
