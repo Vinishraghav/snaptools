@@ -39,7 +39,7 @@ export default function Footer() {
                 SnapTools (snaptool.me) &bull; {TOTAL_TOOLS_LABEL} Tools
               </div>
               <div className="text-neutral-500 text-[11px]">
-                Official snaptool.me PWA for PDF, Exam Photos, Indian Land &amp; FY 2026&ndash;27 Tax tools.
+                Official snaptool.me PWA for PDF, Image Compression, Global Passport, Finance &amp; Dev tools.
               </div>
             </div>
           </div>
