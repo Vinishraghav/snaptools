@@ -55,7 +55,7 @@ export default function CookieConsent() {
           </p>
           <p className="text-[11px] text-[var(--text-secondary)]">
             Files stay 100% in browser RAM. Local storage only preserves pins and preferences.{' '}
-            <Link href="/privacy-policy" className="text-[#3B82F6] hover:underline">
+            <Link href="/privacy-policy" prefetch={false} className="text-[#3B82F6] hover:underline">
               Privacy Policy
             </Link>
           </p>

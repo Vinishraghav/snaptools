@@ -159,6 +159,7 @@ export default function CategoryToolsGrid({
           {currentPage > 1 && (
             <Link
               href={pageHref(currentPage - 1)}
+              prefetch={false}
               className="h-9 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] text-xs flex items-center gap-1 text-[var(--text-primary)]"
             >
               <ChevronLeft className="w-3.5 h-3.5" /> Prev
@@ -167,6 +168,7 @@ export default function CategoryToolsGrid({
           {pageWindow[0] > 1 && (
             <Link
               href={pageHref(1)}
+              prefetch={false}
               className="h-9 min-w-[36px] px-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs flex items-center justify-center text-[var(--text-primary)]"
             >
               1
@@ -176,6 +178,7 @@ export default function CategoryToolsGrid({
             <Link
               key={p}
               href={pageHref(p)}
+              prefetch={false}
               aria-current={p === currentPage ? 'page' : undefined}
               className={`h-9 min-w-[36px] px-2.5 rounded-lg text-xs flex items-center justify-center border transition ${
                 p === currentPage
@@ -189,6 +192,7 @@ export default function CategoryToolsGrid({
           {pageWindow[pageWindow.length - 1] < totalPages && (
             <Link
               href={pageHref(totalPages)}
+              prefetch={false}
               className="h-9 min-w-[36px] px-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs flex items-center justify-center text-[var(--text-primary)]"
             >
               {totalPages}
@@ -197,6 +201,7 @@ export default function CategoryToolsGrid({
           {currentPage < totalPages && (
             <Link
               href={pageHref(currentPage + 1)}
+              prefetch={false}
               className="h-9 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] text-xs flex items-center gap-1 text-[var(--text-primary)]"
             >
               Next <ChevronRight className="w-3.5 h-3.5" />

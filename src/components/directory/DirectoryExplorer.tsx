@@ -257,6 +257,7 @@ export default function DirectoryExplorer({
           {safePage > 1 && (
             <Link
               href={buildDirHref({ page: safePage - 1 })}
+              prefetch={false}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               className="min-h-[44px] px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-500 text-xs font-semibold flex items-center gap-1"
             >
@@ -269,6 +270,7 @@ export default function DirectoryExplorer({
           {safePage < totalPages && (
             <Link
               href={buildDirHref({ page: safePage + 1 })}
+              prefetch={false}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               className="min-h-[44px] px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-500 text-xs font-semibold flex items-center gap-1"
             >

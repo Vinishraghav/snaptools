@@ -1,27 +1,12 @@
-const CACHE_VERSION = 'snaptools-offline-v8';
+const CACHE_VERSION = 'snaptools-offline-v9';
 const PRECACHE_URLS = [
   '/',
-  '/en',
-  '/es',
-  '/de',
-  '/fr',
-  '/pt',
-  '/ar',
   '/manifest.json',
   '/icon-192.png',
-  '/icon-512.png',
   '/tools-index.json',
   '/pdf.worker.min.mjs',
-  '/arcade',
-  '/directory',
-  '/studio/invoice',
-  '/studio/signature',
-  '/tools/compress-pdf-to-50kb',
-  '/tools/image-compressor-lossy-lossless',
-  '/tools/indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla',
-  '/tools/indian-income-tax-calculator-new-vs-old-regime',
-  '/tools/home-loan-emi-calculator',
 ];
+const recentlyRevalidated = new Set();
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -75,13 +60,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate for navigation shell -> sub-150ms repeat renders & offline support
+  // Cache-first with session-throttled background revalidation for repeat HTML visits
   if (req.mode === 'navigate' || req.headers.get('accept')?.includes('text/html')) {
     event.respondWith(
       caches.match(req).then((cached) => {
+        if (cached && recentlyRevalidated.has(url.pathname)) {
+          return cached;
+        }
         const networkPromise = fetch(req)
           .then((resp) => {
             if (resp && resp.status === 200) {
+              if (recentlyRevalidated.size > 150) recentlyRevalidated.clear();
+              recentlyRevalidated.add(url.pathname);
               const copy = resp.clone();
               caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
             }

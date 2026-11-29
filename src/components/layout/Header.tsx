@@ -168,18 +168,21 @@ export default function Header() {
                   >
                     <Link
                       href="/studio/invoice"
+                      prefetch={false}
                       className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[var(--bg-surface-hover)] text-[var(--text-primary)] font-medium"
                     >
                       <FileText className="w-3.5 h-3.5 text-[#10B981]" /> Global Tax &amp; VAT Invoice Studio
                     </Link>
                     <Link
                       href="/studio/signature"
+                      prefetch={false}
                       className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[var(--bg-surface-hover)] text-[var(--text-primary)] font-medium"
                     >
                       <PenTool className="w-3.5 h-3.5 text-[#F43F5E]" /> Signature &amp; PDF Signer
                     </Link>
                     <Link
                       href="/studio/resume"
+                      prefetch={false}
                       className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-[var(--bg-surface-hover)] text-[var(--text-primary)] font-medium"
                     >
                       <FileCheck2 className="w-3.5 h-3.5 text-[#0EA5E9]" /> ATS Resume PDF Builder
@@ -190,6 +193,7 @@ export default function Header() {
 
               <Link
                 href="/directory"
+                prefetch={false}
                 className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition font-medium"
               >
                 <BookOpen className="w-3.5 h-3.5 text-[var(--text-muted)]" />
@@ -250,6 +254,7 @@ export default function Header() {
             {/* Dedicated Arcade Link */}
             <Link
               href="/arcade"
+              prefetch={false}
               className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
             >
               <Gamepad2 className="w-3.5 h-3.5 text-[#F59E0B]" />
@@ -362,6 +367,7 @@ export default function Header() {
                       >
                         <Link
                           href={`/tools/${t.slug}`}
+                          prefetch={false}
                           onClick={() => setSavedOpen(false)}
                           className="flex-1 min-w-0"
                         >
@@ -392,6 +398,7 @@ export default function Header() {
                       <Link
                         key={rt.slug}
                         href={`/tools/${rt.slug}`}
+                        prefetch={false}
                         onClick={() => setSavedOpen(false)}
                         className="px-3 py-2 rounded-lg border border-[var(--border-subtle)] hover:border-[var(--border-focus)] hover:bg-[var(--bg-surface-hover)] block transition"
                       >

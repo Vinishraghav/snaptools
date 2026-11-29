@@ -84,7 +84,7 @@ export default async function LocalizedCategoryPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
       <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-neutral-500">
-        <Link href={`/${locale}`} className="hover:text-blue-600 transition">
+        <Link href={`/${locale}`} prefetch={false} className="hover:text-blue-600 transition">
           {SITE_BRAND_FULL}
         </Link>
         <ChevronRight className="w-3.5 h-3.5" />

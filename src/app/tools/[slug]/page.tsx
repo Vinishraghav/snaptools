@@ -174,11 +174,11 @@ export default async function ToolPage({ params }: ToolPageProps) {
       {/* Breadcrumb Navigation + Multi-Language Hreflang Links */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]">
-          <Link href="/" className="hover:text-[var(--text-primary)] transition">
+          <Link href="/" prefetch={false} className="hover:text-[var(--text-primary)] transition">
             SnapTools Home
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <Link href={`/category/${tool.category}`} className="hover:text-[var(--text-primary)] transition">
+          <Link href={`/category/${tool.category}`} prefetch={false} className="hover:text-[var(--text-primary)] transition">
             {tool.categoryName}
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />

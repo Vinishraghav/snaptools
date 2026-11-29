@@ -112,19 +112,19 @@ export default function Footer() {
                 Workspaces
               </div>
               <div className="flex flex-col gap-1.5">
-                <Link href="/tools/pdf-compressor-target-kb" className="hover:text-[var(--text-primary)] transition">
+                <Link href="/tools/pdf-compressor-target-kb" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   PDF Workbench
                 </Link>
-                <Link href="/tools/image-compressor-lossy-lossless" className="hover:text-[var(--text-primary)] transition">
+                <Link href="/tools/image-compressor-lossy-lossless" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   Smart Image Studio
                 </Link>
-                <Link href="/tools/indian-passport-size-photo-maker-a4-sheet" className="hover:text-[var(--text-primary)] transition">
+                <Link href="/tools/indian-passport-size-photo-maker-a4-sheet" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   Global ID &amp; Passport
                 </Link>
-                <Link href="/tools/csv-to-json-converter" className="hover:text-[var(--text-primary)] transition">
+                <Link href="/tools/csv-to-json-converter" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   Dev &amp; Data Suite
                 </Link>
-                <Link href="/directory" className="hover:text-[var(--text-primary)] transition">
+                <Link href="/directory" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   A&ndash;Z Complete Index
                 </Link>
               </div>
@@ -135,16 +135,16 @@ export default function Footer() {
                 Document Studios
               </div>
               <div className="flex flex-col gap-1.5">
-                <Link href="/studio/invoice" className="hover:text-[var(--text-primary)] transition">
+                <Link href="/studio/invoice" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   Global Invoice Studio
                 </Link>
-                <Link href="/studio/signature" className="hover:text-[var(--text-primary)] transition">
+                <Link href="/studio/signature" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   Signature &amp; PDF Signer
                 </Link>
-                <Link href="/studio/resume" className="hover:text-[var(--text-primary)] transition">
+                <Link href="/studio/resume" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   ATS Resume Builder
                 </Link>
-                <Link href="/arcade" className="text-[#F59E0B] hover:underline transition">
+                <Link href="/arcade" prefetch={false} className="text-[#F59E0B] hover:underline transition">
                   SnapTools Mini-Arcade
                 </Link>
               </div>
@@ -155,16 +155,16 @@ export default function Footer() {
                 Trust &amp; Governance
               </div>
               <div className="flex flex-col gap-1.5">
-                <Link href="/about" className="hover:text-[var(--text-primary)] transition">
+                <Link href="/about" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   About &amp; Architecture
                 </Link>
-                <Link href="/privacy-policy" className="hover:text-[var(--text-primary)] transition">
+                <Link href="/privacy-policy" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   Privacy Policy
                 </Link>
-                <Link href="/terms" className="hover:text-[var(--text-primary)] transition">
+                <Link href="/terms" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   Terms of Service
                 </Link>
-                <Link href="/contact" className="hover:text-[var(--text-primary)] transition">
+                <Link href="/contact" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   Contact Support
                 </Link>
               </div>

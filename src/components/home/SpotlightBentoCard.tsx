@@ -84,7 +84,7 @@ export default function SpotlightBentoCard({
         </div>
 
         {/* Title & Tight 1-Line Copy */}
-        <Link href={`/tools/${slug}`} className="block group/link">
+        <Link href={`/tools/${slug}`} prefetch={false} className="block group/link">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-[var(--text-primary)] group-hover/link:text-[#3B82F6] transition-colors truncate">
               {title}
@@ -103,6 +103,7 @@ export default function SpotlightBentoCard({
           <Link
             key={preset.href + preset.label}
             href={preset.href}
+            prefetch={false}
             className="px-2.5 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-focus)] hover:bg-[var(--bg-surface-hover)] text-[11px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
           >
             {preset.label}

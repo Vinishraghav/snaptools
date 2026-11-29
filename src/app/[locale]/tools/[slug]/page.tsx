@@ -126,11 +126,11 @@ export default async function LocalizedToolPage({ params }: LocalizedToolProps) 
       {/* Breadcrumb + Language Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
-          <Link href={`/${locale}`} className="hover:text-blue-600 transition">
+          <Link href={`/${locale}`} prefetch={false} className="hover:text-blue-600 transition">
             {SITE_BRAND_FULL}
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <Link href={`/${locale}/category/${tool.category}`} className="hover:text-blue-600 transition">
+          <Link href={`/${locale}/category/${tool.category}`} prefetch={false} className="hover:text-blue-600 transition">
             {tool.categoryName}
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />

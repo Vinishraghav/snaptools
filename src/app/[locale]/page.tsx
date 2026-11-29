@@ -95,6 +95,7 @@ export default async function LocalizedHomePage({
               <Link
                 key={loc}
                 href={`/${loc}`}
+                prefetch={false}
                 className={`px-2 py-0.5 rounded-md font-bold uppercase ${
                   loc === locale
                     ? 'bg-blue-600 text-white'

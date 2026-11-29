@@ -131,11 +131,11 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
       {/* Breadcrumb Navigation */}
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-neutral-500">
-        <Link href="/" className="hover:text-blue-600 transition">
+        <Link href="/" prefetch={false} className="hover:text-blue-600 transition">
           SnapTools Home
         </Link>
         <ChevronRight className="w-3.5 h-3.5" />
-        <Link href="/directory" className="hover:text-blue-600 transition">
+        <Link href="/directory" prefetch={false} className="hover:text-blue-600 transition">
           Categories
         </Link>
         <ChevronRight className="w-3.5 h-3.5" />
@@ -178,6 +178,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
           </h2>
           <Link
             href="/directory"
+            prefetch={false}
             className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
           >
             <BookOpen className="w-3.5 h-3.5" /> Full A&ndash;Z Directory
@@ -188,6 +189,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
             <Link
               key={c.slug}
               href={`/category/${c.slug}`}
+              prefetch={false}
               className="px-3 py-1.5 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-blue-500 text-xs font-medium text-neutral-700 dark:text-neutral-300 transition"
             >
               {c.name} ({c.count})

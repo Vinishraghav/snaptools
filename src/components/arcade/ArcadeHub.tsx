@@ -265,18 +265,21 @@ export default function ArcadeHub() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/tools/pdf-merge"
+            prefetch={false}
             className="px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-semibold hover:border-blue-500 transition flex items-center gap-1"
           >
             PDF Merge <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
             href="/tools/image-compressor-lossy-lossless"
+            prefetch={false}
             className="px-3.5 py-2 rounded-xl bg-white dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-xs font-semibold hover:border-blue-500 transition flex items-center gap-1"
           >
             Image Compressor <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
             href="/"
+            prefetch={false}
             className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition flex items-center gap-1"
           >
             All Tools <ArrowRight className="w-3.5 h-3.5" />
