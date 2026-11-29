@@ -26,12 +26,7 @@ import {
 import { getSchemaApplicationCategory } from '@/lib/seoToolContent';
 import { ChevronRight, ChevronLeft, HelpCircle, CheckCircle, Globe } from 'lucide-react';
 
-export const dynamicParams = true;
-export const revalidate = 86400;
-
-export async function generateStaticParams() {
-  return [];
-}
+export const dynamic = 'force-dynamic';
 
 interface LocalizedToolProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -150,6 +145,7 @@ export default async function LocalizedToolPage({ params }: LocalizedToolProps) 
             <Link
               key={loc}
               href={`/${loc}/tools/${tool.slug}`}
+              prefetch={false}
               className={`px-2 py-0.5 rounded font-bold uppercase ${
                 loc === locale
                   ? 'bg-blue-600 text-white'
@@ -231,6 +227,7 @@ export default async function LocalizedToolPage({ params }: LocalizedToolProps) 
           {prevTool ? (
             <Link
               href={`/${locale}/tools/${prevTool.slug}`}
+              prefetch={false}
               className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] flex items-center gap-2 transition"
             >
               <ChevronLeft className="w-4 h-4 shrink-0 text-[var(--text-muted)]" />
@@ -242,6 +239,7 @@ export default async function LocalizedToolPage({ params }: LocalizedToolProps) 
           {nextTool && (
             <Link
               href={`/${locale}/tools/${nextTool.slug}`}
+              prefetch={false}
               className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] flex items-center justify-end gap-2 transition"
             >
               <span className="font-medium text-[var(--text-primary)] truncate">{nextTool.title}</span>
@@ -261,6 +259,7 @@ export default async function LocalizedToolPage({ params }: LocalizedToolProps) 
               <Link
                 key={rt.slug}
                 href={`/${locale}/tools/${rt.slug}`}
+                prefetch={false}
                 className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] text-[var(--text-primary)] hover:text-[#3B82F6] transition text-xs font-medium truncate"
               >
                 {rt.title}

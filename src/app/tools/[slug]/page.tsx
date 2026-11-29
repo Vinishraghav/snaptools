@@ -3,7 +3,6 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import {
-  TOOLS_REGISTRY,
   getToolBySlug,
   getRelatedTools,
   getAdjacentTools,
@@ -35,25 +34,7 @@ interface ToolPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const dynamicParams = true;
-export const revalidate = false;
-
-export async function generateStaticParams() {
-  const TARGET_PREBUILD = 10000;
-  if (TOOLS_REGISTRY.length <= TARGET_PREBUILD) {
-    return TOOLS_REGISTRY.map((t) => ({ slug: t.slug }));
-  }
-  const selected = TOOLS_REGISTRY.slice(0, 5264);
-  const rest = TOOLS_REGISTRY.slice(5264);
-  const remainingSlots = TARGET_PREBUILD - selected.length;
-  const step = rest.length / remainingSlots;
-  for (let i = 0; i < remainingSlots; i++) {
-    selected.push(rest[Math.floor(i * step)]);
-  }
-  return selected.map((t) => ({
-    slug: t.slug,
-  }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: ToolPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -211,6 +192,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
             <Link
               key={loc}
               href={`/${loc}/tools/${tool.slug}`}
+              prefetch={false}
               className="px-2 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] uppercase transition"
             >
               {loc}
@@ -321,6 +303,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
                 <Link
                   key={w.href}
                   href={w.href}
+                  prefetch={false}
                   className="px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--border-focus)] text-[#3B82F6] transition"
                 >
                   {w.label} &rarr;
@@ -378,6 +361,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
           {prevTool ? (
             <Link
               href={`/tools/${prevTool.slug}`}
+              prefetch={false}
               className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] transition flex items-center gap-3 text-xs"
             >
               <ChevronLeft className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
@@ -392,6 +376,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
           {nextTool && (
             <Link
               href={`/tools/${nextTool.slug}`}
+              prefetch={false}
               className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] transition flex items-center justify-end gap-3 text-xs text-right"
             >
               <div className="min-w-0">
@@ -414,12 +399,14 @@ export default async function ToolPage({ params }: ToolPageProps) {
             <div className="flex flex-wrap items-center gap-4 text-xs font-medium">
               <Link
                 href={`/category/${tool.category}`}
+                prefetch={false}
                 className="text-[#3B82F6] hover:underline flex items-center gap-1"
               >
                 All {tool.categoryName} <ArrowRight className="w-3.5 h-3.5" />
               </Link>
               <Link
                 href="/directory"
+                prefetch={false}
                 className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline flex items-center gap-1"
               >
                 <BookOpen className="w-3.5 h-3.5" /> A&ndash;Z Directory ({TOTAL_TOOLS_LABEL})
@@ -432,6 +419,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
               <Link
                 key={rt.slug}
                 href={`/tools/${rt.slug}`}
+                prefetch={false}
                 className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] transition group flex flex-col justify-between"
               >
                 <div>

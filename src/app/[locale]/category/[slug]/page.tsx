@@ -20,12 +20,7 @@ import {
 } from '@/lib/siteConfig';
 import { Layers, ChevronRight } from 'lucide-react';
 
-export const dynamicParams = true;
-export const revalidate = 86400;
-
-export async function generateStaticParams() {
-  return [];
-}
+export const dynamic = 'force-dynamic';
 
 interface Props {
   params: Promise<{ locale: string; slug: string }>;

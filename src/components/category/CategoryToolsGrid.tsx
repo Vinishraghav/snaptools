@@ -110,7 +110,7 @@ export default function CategoryToolsGrid({
                     <Star className={`w-3.5 h-3.5 ${isPinned ? 'fill-[#F59E0B]' : ''}`} />
                   </button>
                 </div>
-                <Link href={`/tools/${tool.slug}`}>
+                <Link href={`/tools/${tool.slug}`} prefetch={false}>
                   <h3 className="text-xs font-semibold text-[var(--text-primary)] group-hover:text-[#3B82F6] transition-colors">
                     {tool.title}
                   </h3>
@@ -121,6 +121,7 @@ export default function CategoryToolsGrid({
               </div>
               <Link
                 href={`/tools/${tool.slug}`}
+                prefetch={false}
                 className="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] font-medium text-[#3B82F6]"
               >
                 <span>Open Tool</span>

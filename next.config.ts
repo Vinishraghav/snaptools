@@ -49,6 +49,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/category/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
         source: "/(en|es|de|fr|pt|ar)/:path*",
         headers: [
           {

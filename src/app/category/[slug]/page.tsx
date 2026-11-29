@@ -23,11 +23,7 @@ interface CategoryPageProps {
   searchParams?: Promise<{ page?: string }>;
 }
 
-export async function generateStaticParams() {
-  return SYNCED_CATEGORIES.map((c) => ({
-    slug: c.slug,
-  }));
-}
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
   params,

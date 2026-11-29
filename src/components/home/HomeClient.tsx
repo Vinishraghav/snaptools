@@ -756,6 +756,7 @@ export default function HomeClient({ locale }: { locale?: SupportedLocale } = {}
                 <Link
                   key={tool.slug}
                   href={`/tools/${tool.slug}`}
+                  prefetch={false}
                   className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] hover:bg-[var(--bg-surface-hover)] transition flex items-start justify-between gap-2 group"
                 >
                   <div className="min-w-0 flex-1">

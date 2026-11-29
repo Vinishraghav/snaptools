@@ -197,6 +197,7 @@ export default function DirectoryExplorer({
             <Link
               key={ltr}
               href={buildDirHref({ letter: ltr, page: 1 })}
+              prefetch={false}
               onClick={() => {
                 setLetter(ltr);
                 setPage(1);
@@ -224,6 +225,7 @@ export default function DirectoryExplorer({
             <Link
               key={tool.slug}
               href={`/tools/${tool.slug}`}
+              prefetch={false}
               className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-500 hover:shadow-md transition group flex flex-col justify-between"
             >
               <div>

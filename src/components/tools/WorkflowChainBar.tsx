@@ -98,6 +98,7 @@ export default function WorkflowChainBar({
               </button>
               <Link
                 href={href}
+                prefetch={false}
                 aria-label={`Open ${action.label} page`}
                 title={`Open ${action.label}`}
                 className="sr-only"
