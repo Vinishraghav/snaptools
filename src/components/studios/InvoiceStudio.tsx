@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import {
   FileText,
   Plus,
@@ -123,6 +122,7 @@ export default function InvoiceStudio() {
   };
 
   const downloadInvoicePdf = async () => {
+    const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
     const pdfDoc = await PDFDocument.create();
     const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
     const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);

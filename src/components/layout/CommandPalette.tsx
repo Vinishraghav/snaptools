@@ -453,6 +453,7 @@ export default function CommandPalette({
               <CornerDownLeft className="w-3 h-3" /> Open
             </span>
             <span>Tab Filter</span>
+            <span>/ or ⌘K Toggle</span>
           </div>
           <span>0 KB Uploaded &bull; Local Mode</span>
         </div>

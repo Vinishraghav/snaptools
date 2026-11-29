@@ -27,7 +27,6 @@ export default function AdSlot({
     const insEl = insRef.current;
     if (!insEl) return;
 
-    // Guard against duplicate AdSense push on React strict/SPA navigation
     if (insEl.getAttribute('data-adsbygoogle-status')) return;
 
     try {
@@ -35,7 +34,7 @@ export default function AdSlot({
       win.adsbygoogle = win.adsbygoogle || [];
       win.adsbygoogle.push({});
     } catch {
-      // ignore ad-blocker / async script timing errors cleanly
+      // Ignore blocked ad scripts gracefully
     }
   }, [resolvedSlot]);
 
@@ -49,13 +48,17 @@ export default function AdSlot({
 
   return (
     <aside
-      className={`my-6 flex flex-col items-center justify-center w-full ${className}`}
+      className={`my-5 flex flex-col items-center justify-center w-full ${className}`}
       aria-label="Advertisement"
     >
-      <div className={`w-full ${maxWidth} px-1 mb-1 text-[10px] text-neutral-400 dark:text-neutral-500 font-mono uppercase tracking-wider`}>
+      <div
+        className={`w-full ${maxWidth} px-1 mb-1 text-[10px] text-[var(--text-muted)] font-mono uppercase tracking-wider`}
+      >
         {label}
       </div>
-      <div className={`w-full ${maxWidth} ${reservedMinH} overflow-hidden rounded-xl`}>
+      <div
+        className={`w-full ${maxWidth} ${reservedMinH} overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]`}
+      >
         <ins
           ref={insRef}
           className="adsbygoogle block w-full"

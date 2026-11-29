@@ -42,6 +42,7 @@ import {
 import { TOTAL_TOOLS_LABEL, SYNCED_CATEGORIES } from '@/data/catalogMeta';
 import { CORE_TOOLS_LIST, loadFullToolsIndex, SearchToolItem } from '@/data/clientCatalog';
 import AdSlot from '@/components/ads/AdSlot';
+import PwaInstallBanner from '@/components/layout/PwaInstallBanner';
 import SpotlightBentoCard, { BentoWorkspacePreset } from '@/components/home/SpotlightBentoCard';
 import { getToolBenefitDescription } from '@/lib/toolDescriptions';
 import { useRegion, REGION_ORDER, REGION_PROFILES, RegionCode } from '@/lib/regionContext';
@@ -153,7 +154,7 @@ export default function HomeClient({ locale }: { locale?: SupportedLocale } = {}
       recentSlugs
         .map((s) => bySlug.get(s))
         .filter((t): t is SearchToolItem => Boolean(t))
-        .slice(0, 4),
+        .slice(0, 5),
     [recentSlugs, bySlug]
   );
 
@@ -396,9 +397,9 @@ export default function HomeClient({ locale }: { locale?: SupportedLocale } = {}
                 type="button"
                 onClick={() => window.dispatchEvent(new Event('snaptools-open-palette'))}
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-focus)] text-[10px] font-mono text-[var(--text-secondary)] cursor-pointer shrink-0"
-                title="Open full command palette"
+                title="Open full command palette (Ctrl+K or /)"
               >
-                ⌘K
+                ⌘K /
               </button>
             </div>
 
@@ -497,13 +498,13 @@ export default function HomeClient({ locale }: { locale?: SupportedLocale } = {}
               {recentTools.length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                   <span className="inline-flex items-center gap-1 font-mono text-[var(--text-muted)]">
-                    <Clock className="w-3 h-3" /> Recent:
+                    <Clock className="w-3 h-3" /> Recent ({recentTools.length}/5):
                   </span>
-                  {recentTools.slice(0, 3).map((rt) => (
+                  {recentTools.slice(0, 5).map((rt) => (
                     <Link
                       key={rt.slug}
                       href={`/tools/${rt.slug}`}
-                      className="px-2 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-focus)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] truncate max-w-[130px] transition"
+                      className="px-2 py-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-focus)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] truncate max-w-[140px] transition"
                     >
                       {rt.title}
                     </Link>
@@ -680,6 +681,9 @@ export default function HomeClient({ locale }: { locale?: SupportedLocale } = {}
         </div>
       </section>
 
+      {/* Smart Dismissible Offline App (PWA) Prompt Banner */}
+      <PwaInstallBanner />
+
       {/* Non-Intrusive Leaderboard AdSlot (when configured) */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <AdSlot slotId="home-leaderboard" format="horizontal" />
@@ -752,17 +756,17 @@ export default function HomeClient({ locale }: { locale?: SupportedLocale } = {}
                 <Link
                   key={tool.slug}
                   href={`/tools/${tool.slug}`}
-                  className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] hover:bg-[var(--bg-surface-hover)] transition flex items-center justify-between gap-2 group"
+                  className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] hover:bg-[var(--bg-surface-hover)] transition flex items-start justify-between gap-2 group"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="text-xs font-medium text-[var(--text-primary)] truncate group-hover:text-[#3B82F6]">
                       {tool.title}
                     </div>
-                    <div className="text-[11px] font-mono text-[var(--text-muted)] mt-0.5">
-                      #{tool.id}
-                    </div>
+                    <p className="text-[11px] text-[var(--text-secondary)] line-clamp-1 mt-0.5">
+                      {getToolBenefitDescription(tool.title, tool.slug, tool.category)}
+                    </p>
                   </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
+                  <ChevronRight className="w-3.5 h-3.5 text-[var(--text-muted)] mt-0.5 shrink-0" />
                 </Link>
               ))}
             </div>

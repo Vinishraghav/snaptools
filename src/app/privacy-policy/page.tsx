@@ -1,13 +1,13 @@
 import React from 'react';
 import { Metadata } from 'next';
-import { ShieldCheck, Lock, EyeOff, Cookie, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Lock, Cookie } from 'lucide-react';
 import Link from 'next/link';
 import { SITE_URL, SITE_BRAND_FULL, SITE_OG_IMAGE } from '@/lib/siteConfig';
 import { TOTAL_TOOLS_LABEL } from '@/data/catalogMeta';
 
 export const metadata: Metadata = {
   title: `Privacy Policy — ${SITE_BRAND_FULL}`,
-  description: `Read the official ${SITE_BRAND_FULL} Privacy Policy detailing our 100% client-side zero-upload architecture, AdSense disclosure, GDPR & CCPA compliance.`,
+  description: `Official ${SITE_BRAND_FULL} Privacy Policy explaining our 100% client-side WebAssembly/browser-RAM architecture, zero file uploads, AdSense cookie disclosure, GDPR & CCPA compliance.`,
   alternates: {
     canonical: `${SITE_URL}/privacy-policy`,
   },
@@ -23,104 +23,123 @@ export const metadata: Metadata = {
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8 text-neutral-800 dark:text-neutral-200">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8 text-[var(--text-secondary)]">
       <div className="space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[#10B981]/10 text-[#10B981] border border-[#10B981]/30">
           <ShieldCheck className="w-3.5 h-3.5" /> 100% Client-Side Privacy Guarantee
         </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-neutral-950 dark:text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] tracking-[-0.025em]">
           Privacy Policy
         </h1>
-        <p className="text-xs text-neutral-500">
-          Effective Date: November 2026 | Compliant with Google AdSense Policies, GDPR &amp; CCPA
+        <p className="text-xs font-mono text-[var(--text-muted)]">
+          Effective Date: November 2026 | Aligned with Google AdSense Policies, GDPR &amp; CCPA
         </p>
       </div>
 
-      <div className="p-6 rounded-2xl bg-emerald-50/50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 flex items-start gap-4">
-        <Lock className="w-6 h-6 text-emerald-600 mt-1 shrink-0" />
-        <div className="text-xs leading-relaxed text-emerald-900 dark:text-emerald-200">
-          <strong className="block text-sm font-bold mb-1">Our Core Commitment to Your Privacy</strong>
-          SnapTools operates with a strict zero-database, zero-server-upload architecture. When you upload a PDF, image, audio file, or text payload into any of our {TOTAL_TOOLS_LABEL} micro-tools, that file is processed strictly inside your device&apos;s local web browser memory (RAM) using HTML5 Canvas, WebAssembly, and native Web APIs. Your files and confidential data never leave your computer and are never transmitted to our servers or third-party clouds.
+      <div className="p-5 sm:p-6 rounded-xl bg-[#10B981]/10 border border-[#10B981]/30 flex items-start gap-3.5">
+        <Lock className="w-5 h-5 text-[#10B981] mt-0.5 shrink-0" />
+        <div className="text-xs leading-relaxed text-[var(--text-primary)]">
+          <strong className="block text-sm font-semibold mb-1">
+            Zero-Server-Upload Architecture Commitment
+          </strong>
+          SnapTools (snaptool.me) operates with zero file storage databases. Every PDF, image, audio track, invoice, or code snippet processed across our {TOTAL_TOOLS_LABEL} utilities runs inside your device&apos;s local browser memory (RAM) via HTML5 Canvas, Web Workers, and WebAssembly. Zero uploaded documents leave your computer or reach our servers.
         </div>
       </div>
 
-      <div className="space-y-8 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+      <div className="space-y-7 text-xs leading-relaxed text-[var(--text-secondary)]">
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-neutral-900 dark:text-white">1. Information We Do Not Collect</h2>
-          <p>
-            Because SnapTools requires zero user accounts, zero logins, and maintains no backend databases, we do not collect:
-          </p>
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            1. Information We Do Not Collect
+          </h2>
+          <p>Because SnapTools requires no accounts, logins, or backend storage buckets, we never collect:</p>
           <ul className="list-disc pl-5 space-y-1">
-            <li>Personal identifiers (names, physical addresses, phone numbers).</li>
-            <li>Uploaded files, PDFs, spreadsheets, images, audio, or video files.</li>
-            <li>Financial inputs entered into calculators (salaries, mortgage values, loan amounts, GST figures).</li>
-            <li>Plaintext passwords, cryptographic keys, or generated secret credentials.</li>
+            <li>Personal documents, PDFs, passport photos, signatures, spreadsheets, or source code.</li>
+            <li>Financial or tax calculator figures entered into local tools.</li>
+            <li>Passwords, UUIDs, hashes, or cryptographic tokens generated locally via WebCrypto.</li>
           </ul>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-neutral-900 dark:text-white">2. Browser Local Storage</h2>
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            2. Local Browser Storage &amp; Service Worker Cache
+          </h2>
           <p>
-            We use your browser&apos;s local storage (<code>localStorage</code>) exclusively for client-side user experience preferences:
+            SnapTools uses <code className="text-[var(--text-primary)]">localStorage</code> and the browser Service Worker strictly for client-side preferences and offline availability:
           </p>
           <ul className="list-disc pl-5 space-y-1">
-            <li>Preserving your list of &ldquo;Recently Used Tools&rdquo; and &ldquo;Saved Favorites&rdquo; locally on your machine.</li>
-            <li>Storing your dark/light theme preference.</li>
-            <li>Remembering your Cookie Consent preference.</li>
+            <li>Storing your Pinned Tools (up to 12), Last 5 Recently Used tools, Region preset choice, and Light/Dark theme selection.</li>
+            <li>Caching static HTML/CSS/JS bundles and Web Workers locally so tools remain usable offline.</li>
+            <li>Recording your Cookie Consent choice.</li>
           </ul>
-          <p>
-            This data remains entirely on your physical device and can be cleared at any time via your browser settings.
-          </p>
         </section>
 
-        <section className="space-y-3 p-5 rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800">
-          <div className="flex items-center gap-2 text-sm font-bold text-neutral-900 dark:text-white">
-            <Cookie className="w-4 h-4 text-amber-500" />
-            <h3>3. Third-Party Advertising &amp; Cookies Disclosure</h3>
+        <section className="space-y-3 p-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+            <Cookie className="w-4 h-4 text-[#F59E0B]" />
+            <h3>3. Google AdSense &amp; Third-Party Cookies Disclosure</h3>
           </div>
           <p>
-            This website uses Google AdSense to display advertisements and keep all {TOTAL_TOOLS_LABEL} micro-tools 100% free forever:
+            SnapTools uses Google AdSense to display non-intrusive ads and fund free access to all {TOTAL_TOOLS_LABEL} tools:
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
-              <strong>Google AdSense &amp; Cookies:</strong> Google and third-party vendors use cookies to serve ads based on a user&apos;s prior visits to this website or other websites across the Internet.
+              <strong className="text-[var(--text-primary)]">Google AdSense &amp; DoubleClick Cookies:</strong> Google and third-party vendors may use cookies to serve ads based on prior visits to snaptool.me or other websites.
             </li>
             <li>
-              <strong>Opting Out of Personalized Advertising:</strong> Users may opt out of personalized advertising by visiting <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer" className="text-amber-600 dark:text-amber-400 font-semibold underline">Google Ads Settings</a>, <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer" className="text-amber-600 dark:text-amber-400 font-semibold underline">www.aboutads.info</a>, or the <a href="https://www.networkadvertising.org/choices/" target="_blank" rel="noopener noreferrer" className="text-amber-600 dark:text-amber-400 font-semibold underline">Network Advertising Initiative (NAI)</a>.
+              <strong className="text-[var(--text-primary)]">Ad Personalization Controls:</strong> Opt out anytime via{' '}
+              <a
+                href="https://www.google.com/settings/ads"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#3B82F6] hover:underline font-medium"
+              >
+                Google Ads Settings
+              </a>
+              ,{' '}
+              <a
+                href="https://www.aboutads.info/choices/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#3B82F6] hover:underline font-medium"
+              >
+                aboutads.info
+              </a>
+              , or the{' '}
+              <a
+                href="https://www.networkadvertising.org/choices/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#3B82F6] hover:underline font-medium"
+              >
+                Network Advertising Initiative
+              </a>
+              .
             </li>
           </ul>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-neutral-900 dark:text-white">4. GDPR and CCPA / CPRA Privacy Rights</h2>
-          <p>
-            Under the European Union General Data Protection Regulation (GDPR) and California Consumer Privacy Act (CCPA / CPRA):
-          </p>
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            4. GDPR, UK GDPR &amp; CCPA / CPRA Rights
+          </h2>
+          <p>Under GDPR and CCPA / CPRA regulations:</p>
           <ul className="list-disc pl-5 space-y-1">
-            <li>You have the right to request deletion of personal information (since we store none, your privacy is preserved by architecture).</li>
-            <li>We do not sell, rent, or trade user personal information to any third parties.</li>
-            <li>You can manage or decline advertising cookies at any time via our Cookie Consent banner.</li>
+            <li>We do not sell, rent, or broker user data to third parties.</li>
+            <li>No user files or session histories exist on our servers to delete or export.</li>
+            <li>You may decline optional cookies using the consent control or clear browser storage at any time.</li>
           </ul>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-neutral-900 dark:text-white">5. Children&apos;s Information Protection (COPPA)</h2>
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">
+            5. Contact &amp; Compliance Inquiries
+          </h2>
           <p>
-            SnapTools does not knowingly collect any personally identifiable information from children under the age of 13. All educational utilities (calculators, unit converters, citation generators) process data entirely client-side without registration.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-base font-bold text-neutral-900 dark:text-white">6. Changes to this Privacy Policy</h2>
-          <p>
-            We may update our Privacy Policy periodically. Any modifications will be reflected on this page with an updated revision date.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-base font-bold text-neutral-900 dark:text-white">7. Contact &amp; Inquiries</h2>
-          <p>
-            If you have questions regarding this Privacy Policy or advertising disclosures, reach out directly via our <Link href="/contact" className="text-amber-600 dark:text-amber-400 font-semibold underline">Contact Support Portal</Link>.
+            Questions about privacy, AdSense disclosures, or data handling? Reach our maintainers directly via the{' '}
+            <Link href="/contact" className="text-[#3B82F6] hover:underline font-medium">
+              Contact Support Portal
+            </Link>
+            .
           </p>
         </section>
       </div>

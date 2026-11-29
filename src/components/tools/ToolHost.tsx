@@ -52,9 +52,24 @@ export default function ToolHost({ tool }: { tool: ToolDef }) {
     togglePinnedSlug(tool.slug);
   };
 
-  const handleShare = () => {
+  const handleShare = async () => {
+    const shareUrl = window.location.href;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `${tool.title} — SnapTools (snaptool.me)`,
+          text: tool.description,
+          url: shareUrl,
+        });
+        setShared(true);
+        setTimeout(() => setShared(false), 2000);
+        return;
+      } catch {
+        // Fallback to clipboard when share dialog cancelled or unsupported
+      }
+    }
     if (navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(shareUrl);
       setShared(true);
       setTimeout(() => setShared(false), 2000);
     }
@@ -129,10 +144,10 @@ export default function ToolHost({ tool }: { tool: ToolDef }) {
             type="button"
             onClick={handleShare}
             className="h-8 px-3 rounded-lg border bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-focus)] hover:text-[var(--text-primary)] text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
-            title="Copy permalink"
+            title="Share or copy tool link"
           >
             {shared ? <Check className="w-3.5 h-3.5 text-[#10B981]" /> : <Share2 className="w-3.5 h-3.5" />}
-            <span>{shared ? 'Copied' : 'Share'}</span>
+            <span>{shared ? 'Link Copied' : 'Share Tool'}</span>
           </button>
         </div>
       </div>

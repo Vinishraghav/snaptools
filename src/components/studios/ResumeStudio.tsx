@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import { PDFDocument, PDFPage, StandardFonts, rgb } from 'pdf-lib';
 import { FileCheck2, Plus, Trash2, Download, CheckCircle2 } from 'lucide-react';
 import {
   toWinAnsiSafe,
@@ -91,6 +90,7 @@ export default function ResumeStudio() {
   };
 
   const downloadResumePdf = async () => {
+    const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
     const pdfDoc = await PDFDocument.create();
     const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
     const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
@@ -101,7 +101,7 @@ export default function ResumeStudio() {
     const margin = 46;
     const maxW = pageW - margin * 2;
 
-    let page: PDFPage = pdfDoc.addPage([pageW, pageH]);
+    let page = pdfDoc.addPage([pageW, pageH]);
     let y = pageH - 48;
 
     const ensureSpace = (needed: number) => {

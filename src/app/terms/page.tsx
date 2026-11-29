@@ -6,7 +6,7 @@ import { TOTAL_TOOLS_LABEL } from '@/data/catalogMeta';
 
 export const metadata: Metadata = {
   title: `Terms of Service — ${SITE_BRAND_FULL}`,
-  description: `Read the official Terms of Service and free usage policy for ${SITE_BRAND_FULL}.`,
+  description: `Official Terms of Service, free usage license, client-side processing disclosure, and disclaimers for ${SITE_BRAND_FULL}.`,
   alternates: {
     canonical: `${SITE_URL}/terms`,
   },
@@ -22,56 +22,58 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8 text-neutral-800 dark:text-neutral-200">
-      <div className="space-y-3">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-neutral-950 dark:text-white tracking-tight">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8 text-[var(--text-secondary)]">
+      <div className="space-y-2.5">
+        <h1 className="text-3xl sm:text-4xl font-semibold text-[var(--text-primary)] tracking-[-0.025em]">
           Terms of Service
         </h1>
-        <p className="text-xs text-neutral-500">
-          Last updated: November 2026
-        </p>
+        <p className="text-xs font-mono text-[var(--text-muted)]">Last updated: November 2026</p>
       </div>
 
-      <div className="space-y-6 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+      <div className="space-y-6 text-xs leading-relaxed text-[var(--text-secondary)] p-6 sm:p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]">
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-neutral-900 dark:text-white">1. Acceptance of Terms</h2>
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">1. Acceptance of Terms</h2>
           <p>
-            By accessing or using SnapTools (&ldquo;the Platform&rdquo;), you agree to be bound by these Terms of Service and all applicable laws and regulations. If you do not agree with any of these terms, you are prohibited from using or accessing this site.
+            By accessing or using SnapTools (snaptool.me), you agree to comply with these Terms of Service and applicable laws. If you disagree with any part of these terms, please discontinue use of the platform.
           </p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-neutral-900 dark:text-white">2. Use License &amp; Free Access</h2>
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">2. Free Personal &amp; Commercial License</h2>
           <p>
-            Permission is granted to use all {TOTAL_TOOLS_LABEL} micro-tools available on SnapTools for personal, educational, professional, and commercial purposes completely free of charge. You agree not to attempt to reverse engineer, disrupt, scrap excessively, or overload the platform infrastructure.
+            You are granted permission to run all {TOTAL_TOOLS_LABEL} utilities on SnapTools free of charge for personal, academic, creative, and commercial tasks. Automated scraping or abusive infrastructure interference is prohibited.
           </p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-neutral-900 dark:text-white">3. Disclaimer of Warranties</h2>
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">3. Local Client-Side Processing Acknowledgment</h2>
           <p>
-            All tools, calculations, PDF manipulation engines, image compressors, and unit conversions provided on SnapTools are provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis without warranties of any kind, whether express or implied. Financial calculations, tax estimators, construction metrics, and medical/health figures should be independently verified for critical accounting or life-safety applications.
+            All file operations (PDF compression/merging, image conversion, audio/video helpers, signatures, and invoice rendering) execute exclusively in your browser memory via WebAssembly and native Web APIs. Keep local backups of original files—SnapTools cannot recover files once a browser tab is closed.
           </p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-neutral-900 dark:text-white">4. Client-Side Processing Acknowledgment</h2>
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">4. Disclaimer of Warranties</h2>
           <p>
-            You acknowledge that all file processing (PDFs, images, videos, audio) occurs entirely inside your local browser memory using WebAssembly, HTML5 Canvas, and Web APIs. SnapTools does not store, backup, or recover your processed files once your browser session is closed.
+            Utilities, tax/finance estimators, unit conversions, and document exports are provided &ldquo;as is&rdquo; without warranties of any kind. Always verify tax, legal, accounting, medical, or engineering figures independently before filing official submissions.
           </p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-neutral-900 dark:text-white">5. Limitation of Liability</h2>
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">5. Limitation of Liability</h2>
           <p>
-            In no event shall SnapTools or its development team be liable for any indirect, incidental, or consequential damages arising out of the use or inability to use the tools or materials on the platform.
+            SnapTools and its maintainers shall not be liable for indirect, incidental, or consequential damages resulting from use or inability to use tools hosted on snaptool.me.
           </p>
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-neutral-900 dark:text-white">6. Inquiries &amp; Support</h2>
+          <h2 className="text-base font-semibold text-[var(--text-primary)]">6. Contact &amp; Legal Inquiries</h2>
           <p>
-            For legal inquiries or questions regarding these Terms, please contact our team via the <Link href="/contact" className="text-amber-600 dark:text-amber-400 font-semibold underline">Contact Support Portal</Link>.
+            Questions regarding these Terms can be submitted through our{' '}
+            <Link href="/contact" className="text-[#3B82F6] hover:underline font-medium">
+              Contact Support Portal
+            </Link>
+            .
           </p>
         </section>
       </div>

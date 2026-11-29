@@ -31,7 +31,6 @@ export default function FeedbackWidget({
     setSubmitting(true);
 
     try {
-      // Send via internal server-side proxy (keeps personal email 100% private)
       await fetch('/api/feedback', {
         method: 'POST',
         headers: {
@@ -58,34 +57,34 @@ export default function FeedbackWidget({
   return (
     <section
       aria-label="User Feedback"
-      className="p-6 md:p-8 rounded-3xl bg-gradient-to-br from-white via-neutral-50/80 to-amber-50/20 dark:from-neutral-900 dark:via-neutral-900 dark:to-amber-950/20 border border-neutral-200 dark:border-neutral-800 shadow-sm"
+      className="p-6 md:p-7 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)]"
     >
-      <div className="max-w-2xl mx-auto space-y-6">
+      <div className="max-w-2xl mx-auto space-y-5">
         <div className="text-center space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100/70 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300">
-            <MessageSquare className="w-3.5 h-3.5" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono bg-[var(--bg-canvas)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+            <MessageSquare className="w-3.5 h-3.5 text-[#3B82F6]" />
             <span>Developer Feedback</span>
           </div>
-          <h2 className="text-lg md:text-xl font-bold text-neutral-950 dark:text-white">
+          <h2 className="text-base md:text-lg font-semibold text-[var(--text-primary)]">
             Help Us Improve {toolName}
           </h2>
-          <p className="text-xs text-neutral-500 dark:text-neutral-400">
-            Send your thoughts, bug reports, or feature requests directly to our engineering team.
+          <p className="text-xs text-[var(--text-secondary)]">
+            Report an edge case, suggest a preset, or request a missing utility directly from maintainers.
           </p>
         </div>
 
         {submitted ? (
-          <div className="p-6 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center space-y-3 animate-in fade-in duration-300">
-            <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-600 dark:text-emerald-300 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-6 h-6" />
+          <div className="p-6 rounded-xl bg-[#10B981]/10 border border-[#10B981]/30 text-center space-y-2.5">
+            <div className="w-10 h-10 rounded-full bg-[#10B981]/15 text-[#10B981] flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-5 h-5" />
             </div>
-            <h3 className="text-base font-bold text-emerald-950 dark:text-emerald-100">
-              Thank You for Your Feedback!
+            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+              Feedback Delivered
             </h3>
-            <p className="text-xs text-emerald-700 dark:text-emerald-300 max-w-md mx-auto leading-relaxed">
-              Your feedback for <strong>{toolName}</strong> has been securely delivered to our core developers. We review every note to build better tools!
+            <p className="text-xs text-[var(--text-secondary)] max-w-md mx-auto leading-relaxed">
+              Thank you for sending feedback for <strong className="text-[var(--text-primary)]">{toolName}</strong>. We review every report cleanly without collecting personal files.
             </p>
-            <div className="pt-2">
+            <div className="pt-1">
               <button
                 type="button"
                 onClick={() => {
@@ -93,7 +92,7 @@ export default function FeedbackWidget({
                   setFeedbackText('');
                   setRating(null);
                 }}
-                className="text-xs font-medium text-amber-600 dark:text-amber-400 hover:underline"
+                className="text-xs font-medium text-[#3B82F6] hover:underline cursor-pointer"
               >
                 Submit another suggestion &rarr;
               </button>
@@ -101,92 +100,87 @@ export default function FeedbackWidget({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Quick reaction buttons */}
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <div className="flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
                 onClick={() => setRating('helpful')}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border transition ${
+                className={`h-8 px-3 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition cursor-pointer ${
                   rating === 'helpful'
-                    ? 'bg-emerald-50 border-emerald-400 text-emerald-700 dark:bg-emerald-950 dark:border-emerald-600 dark:text-emerald-300 shadow-sm'
-                    : 'bg-white dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50'
+                    ? 'bg-[#10B981]/10 border-[#10B981]/40 text-[#10B981]'
+                    : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-focus)]'
                 }`}
               >
-                <ThumbsUp className="w-4 h-4 text-emerald-500" />
-                <span>Works Great!</span>
+                <ThumbsUp className="w-3.5 h-3.5 text-[#10B981]" />
+                <span>Works Great</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setRating('unhelpful')}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border transition ${
+                className={`h-8 px-3 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition cursor-pointer ${
                   rating === 'unhelpful'
-                    ? 'bg-rose-50 border-rose-400 text-rose-700 dark:bg-rose-950 dark:border-rose-600 dark:text-rose-300 shadow-sm'
-                    : 'bg-white dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50'
+                    ? 'bg-[#F43F5E]/10 border-[#F43F5E]/40 text-[#F43F5E]'
+                    : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-focus)]'
                 }`}
               >
-                <ThumbsDown className="w-4 h-4 text-rose-500" />
-                <span>Found a Bug / Issue</span>
+                <ThumbsDown className="w-3.5 h-3.5 text-[#F43F5E]" />
+                <span>Bug / Issue</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setRating('idea')}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border transition ${
+                className={`h-8 px-3 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition cursor-pointer ${
                   rating === 'idea'
-                    ? 'bg-amber-50 border-amber-400 text-amber-700 dark:bg-amber-950 dark:border-amber-600 dark:text-amber-300 shadow-sm'
-                    : 'bg-white dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50'
+                    ? 'bg-[#F59E0B]/10 border-[#F59E0B]/40 text-[#F59E0B]'
+                    : 'bg-[var(--bg-canvas)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-focus)]'
                 }`}
               >
-                <Sparkles className="w-4 h-4 text-amber-500" />
-                <span>Feature Suggestion</span>
+                <Sparkles className="w-3.5 h-3.5 text-[#F59E0B]" />
+                <span>Feature Idea</span>
               </button>
             </div>
 
-            {/* Message input */}
-            <div>
-              <textarea
-                required
-                rows={3}
-                value={feedbackText}
-                onChange={(e) => setFeedbackText(e.target.value)}
-                placeholder="What can we do to make this tool even better for you? (e.g. add new options, support other formats, etc.)"
-                className="w-full p-3.5 rounded-2xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-xs text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
-              />
-            </div>
+            <textarea
+              required
+              rows={3}
+              value={feedbackText}
+              onChange={(e) => setFeedbackText(e.target.value)}
+              placeholder="What can we improve or add next? (e.g. target formats, regional presets, shortcut keys)..."
+              className="w-full p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-hidden focus:border-[var(--border-focus)]"
+            />
 
-            {/* Optional Email & Submit */}
-            <div className="flex flex-col sm:flex-row items-center gap-3">
+            <div className="flex flex-col sm:flex-row items-center gap-2.5">
               <input
                 type="email"
                 value={userEmail}
                 onChange={(e) => setUserEmail(e.target.value)}
                 placeholder="Your email (optional, for follow-up)"
-                className="w-full sm:w-2/3 px-3.5 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-950 text-xs text-neutral-900 dark:text-white placeholder-neutral-400 focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+                className="w-full sm:w-2/3 px-3 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-xs text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-hidden focus:border-[var(--border-focus)]"
               />
 
               <button
                 type="submit"
                 disabled={submitting || !feedbackText.trim()}
-                className="w-full sm:w-1/3 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-neutral-950 font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition"
+                className="w-full sm:w-1/3 h-9 px-4 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-50 text-white font-medium text-xs flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 {submitting ? (
                   <span>Sending...</span>
                 ) : (
                   <>
                     <Send className="w-3.5 h-3.5" />
-                    <span>Send to Developers</span>
+                    <span>Send Feedback</span>
                   </>
                 )}
               </button>
             </div>
 
-            <div className="flex items-center justify-between text-[11px] text-neutral-400 pt-1">
-              <span className="flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                Private &amp; encrypted delivery directly to engineering
+            <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] pt-1">
+              <span className="flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#10B981]" />
+                Private feedback relay
               </span>
-              <span>100% Client-Side Privacy</span>
+              <span>0 File Data Included</span>
             </div>
           </form>
         )}

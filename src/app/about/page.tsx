@@ -1,8 +1,7 @@
 import React from 'react';
 import { Metadata } from 'next';
-import { Shield, Zap, Lock, Heart, Coffee, UserCheck, Sparkles, Mail, Users } from 'lucide-react';
+import { Zap, Lock, Coffee, Mail, Users, Cpu, ShieldCheck, Layers } from 'lucide-react';
 import Link from 'next/link';
-import Logo from '@/components/brand/Logo';
 import {
   SITE_URL,
   SITE_BRAND_FULL,
@@ -13,7 +12,7 @@ import { TOTAL_TOOLS_LABEL } from '@/data/catalogMeta';
 
 export const metadata: Metadata = {
   title: `About ${SITE_BRAND_FULL} — 100% Client-Side Offline Browser PWA`,
-  description: `Learn about ${SITE_BRAND_FULL} (snaptool.me), offering ${TOTAL_TOOLS_LABEL} free, offline, privacy-first browser utilities with zero uploads and zero accounts.`,
+  description: `Learn how ${SITE_BRAND_FULL} executes ${TOTAL_TOOLS_LABEL} PDF, image, finance, and dev tools purely inside browser memory via WebAssembly, Web Workers, and HTML5 Canvas with 0 KB uploaded.`,
   alternates: {
     canonical: `${SITE_URL}/about`,
   },
@@ -43,94 +42,140 @@ export default function AboutPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12 text-neutral-800 dark:text-neutral-200">
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10 text-[var(--text-secondary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
       />
-      {/* Human Introduction */}
-      <div className="space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
-          <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
-          <span>The Human Story Behind SnapTools</span>
+
+      {/* Introduction */}
+      <div className="space-y-3">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono bg-[#10B981]/10 text-[#10B981] border border-[#10B981]/30">
+          <ShieldCheck className="w-3.5 h-3.5" />
+          <span>0 KB Uploaded &bull; Zero-Server Architecture</span>
         </div>
 
-        <h1 className="text-3xl sm:text-5xl font-black text-neutral-950 dark:text-white tracking-tight leading-tight">
-          Why We Built <span className="text-amber-600 dark:text-amber-400">SnapTools</span>
+        <h1 className="text-3xl sm:text-5xl font-semibold text-[var(--text-primary)] tracking-[-0.025em] leading-tight">
+          Why We Built <span className="text-[#3B82F6]">SnapTools</span>
         </h1>
-        <p className="text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-          Like millions of students, creators, and professionals around the world, our team was constantly frustrated by the state of modern web utilities.
+        <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+          SnapTools (snaptool.me) was engineered to replace slow, ad-cluttered, server-upload utility sites with an enterprise-grade, privacy-first local web application.
         </p>
       </div>
 
-      {/* Creator Note Card */}
-      <div className="p-8 rounded-3xl bg-amber-50/40 dark:bg-neutral-900 border border-amber-200/80 dark:border-neutral-800 space-y-4 leading-relaxed text-sm text-neutral-700 dark:text-neutral-300 relative overflow-hidden">
+      {/* Creator / Engineering Mission */}
+      <div className="p-6 sm:p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-4 leading-relaxed text-sm text-[var(--text-secondary)]">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-500 to-rose-500 text-white font-bold text-lg flex items-center justify-center shadow-md">
-            <Users className="w-6 h-6" />
+          <div className="w-11 h-11 rounded-xl bg-[#3B82F6]/10 border border-[#3B82F6]/30 text-[#3B82F6] flex items-center justify-center shrink-0">
+            <Users className="w-5 h-5" />
           </div>
           <div>
-            <div className="font-bold text-neutral-900 dark:text-white text-base">The SnapTools Engineering Collective</div>
-            <div className="text-xs text-neutral-500">Privacy Advocates &amp; Independent Software Engineers</div>
+            <div className="font-semibold text-[var(--text-primary)] text-base">
+              The SnapTools Engineering Collective
+            </div>
+            <div className="text-xs font-mono text-[var(--text-muted)]">
+              Browser Systems &amp; Client-Side WebAssembly Architects
+            </div>
           </div>
         </div>
 
         <p>
-          &ldquo;Have you ever tried to compress a simple PDF or resize a picture for a government form, only to be forced to create an account, enter a credit card, or wait in a fake 60-second &apos;processing queue&apos; while your personal documents get uploaded to a server you know nothing about?
+          Everyday tasks—compressing a PDF to an exact KB target, cropping an ID or visa photo, formatting JSON/CSV payloads, or generating an invoice—should never require uploading sensitive documents to third-party servers, creating accounts, or sitting in artificial queues.
         </p>
         <p>
-          We believed there had to be a better, more respectful way. Modern browsers are incredibly powerful computing environments equipped with WebAssembly, Canvas rendering, and Web Audio APIs. There is absolutely no reason for a server to touch your bank statements, passport photos, or spreadsheets.
-        </p>
-        <p>
-          So, we built <strong>SnapTools</strong> as a pure client-side utility suite. Every single one of these {TOTAL_TOOLS_LABEL} micro-tools executes 100% inside your browser memory. Nothing ever leaves your computer. No accounts, no paywalls, no nonsense.&rdquo;
+          Modern browsers already ship a high-speed compute sandbox: WebAssembly, HTML5 Canvas, WebCrypto, Web Workers, and FileReader. Every single one of SnapTools&apos; <strong className="text-[var(--text-primary)]">{TOTAL_TOOLS_LABEL} utilities</strong> runs locally on your own CPU/GPU inside browser memory.
         </p>
       </div>
+
+      {/* Explicit Technical Architecture Section for AdSense & Security Reviewers */}
+      <section className="p-6 sm:p-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-5">
+        <div className="flex items-center gap-2 text-base font-semibold text-[var(--text-primary)]">
+          <Cpu className="w-4 h-4 text-[#3B82F6]" />
+          <h2>WebAssembly &amp; Local Browser Memory Architecture</h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
+          <div className="p-4 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-1.5">
+            <div className="font-semibold text-[var(--text-primary)]">1. Zero Document Storage or Databases</div>
+            <p className="text-[var(--text-secondary)]">
+              Files opened in SnapTools are read into transient JavaScript <code className="text-[var(--text-primary)]">ArrayBuffer</code> / <code className="text-[var(--text-primary)]">Blob</code> objects inside browser RAM. Closing the tab immediately deallocates every processed byte.
+            </p>
+          </div>
+          <div className="p-4 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-1.5">
+            <div className="font-semibold text-[var(--text-primary)]">2. Lazy-Loaded Worker &amp; WASM Modules</div>
+            <p className="text-[var(--text-secondary)]">
+              Heavy libraries such as <code className="text-[var(--text-primary)]">pdf-lib</code>, PDF.js workers, Canvas compressors, and ZIP builders are dynamically code-split on demand and cached locally via our Service Worker for offline reliability.
+            </p>
+          </div>
+          <div className="p-4 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-1.5">
+            <div className="font-semibold text-[var(--text-primary)]">3. In-Memory Workflow Piping</div>
+            <p className="text-[var(--text-secondary)]">
+              Our client-side File Bus transfers processed <code className="text-[var(--text-primary)]">File</code> references directly between tools (for example, PDF to JPG &rarr; Image Compressor) in RAM with zero disk re-uploads.
+            </p>
+          </div>
+          <div className="p-4 rounded-xl bg-[var(--bg-canvas)] border border-[var(--border-subtle)] space-y-1.5">
+            <div className="font-semibold text-[var(--text-primary)]">4. Client-Only Personalization</div>
+            <p className="text-[var(--text-secondary)]">
+              Pinned favorites, recently used history, theme preference (Obsidian Dark / Light), and regional presets rely strictly on local browser <code className="text-[var(--text-primary)]">localStorage</code>.
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* Core Principles */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950 text-blue-600 flex items-center justify-center">
-            <Lock className="w-5 h-5" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="p-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2.5">
+          <div className="w-9 h-9 rounded-lg bg-[#10B981]/10 border border-[#10B981]/25 text-[#10B981] flex items-center justify-center">
+            <Lock className="w-4 h-4" />
           </div>
-          <h3 className="font-bold text-neutral-900 dark:text-white text-sm">Radical Privacy</h3>
-          <p className="text-xs text-neutral-500 leading-relaxed">
-            We don&apos;t possess a database. When you close the tab, your processed files vanish from memory. Your confidentiality is mathematically guaranteed.
+          <h3 className="font-semibold text-[var(--text-primary)] text-sm">Verifiable Privacy</h3>
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            Inspect the live <code className="text-[#10B981]">0 KB Uploaded</code> monitor inside any tool or check your Network DevTools tab—zero user payloads leave your machine.
           </p>
         </div>
 
-        <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center">
-            <Zap className="w-5 h-5" />
+        <div className="p-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2.5">
+          <div className="w-9 h-9 rounded-lg bg-[#3B82F6]/10 border border-[#3B82F6]/25 text-[#3B82F6] flex items-center justify-center">
+            <Zap className="w-4 h-4" />
           </div>
-          <h3 className="font-bold text-neutral-900 dark:text-white text-sm">Zero Latency</h3>
-          <p className="text-xs text-neutral-500 leading-relaxed">
-            Because calculations take place on your CPU/GPU rather than waiting for distant servers, tools execute instantaneously in under 50 milliseconds.
+          <h3 className="font-semibold text-[var(--text-primary)] text-sm">Sub-Second Speed</h3>
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            Local execution removes network round-trips, upload bottlenecks, and remote server queues—tools run natively offline after first load.
           </p>
         </div>
 
-        <div className="p-6 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center">
-            <Coffee className="w-5 h-5" />
+        <div className="p-5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] space-y-2.5">
+          <div className="w-9 h-9 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/25 text-[#F59E0B] flex items-center justify-center">
+            <Coffee className="w-4 h-4" />
           </div>
-          <h3 className="font-bold text-neutral-900 dark:text-white text-sm">Always Free</h3>
-          <p className="text-xs text-neutral-500 leading-relaxed">
-            Supported responsibly through privacy-friendly Google AdSense advertising so the entire platform remains freely accessible to everyone worldwide.
+          <h3 className="font-semibold text-[var(--text-primary)] text-sm">Sustainable &amp; Free</h3>
+          <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+            Non-intrusive, layout-reserved Google AdSense placements keep all {TOTAL_TOOLS_LABEL} utilities 100% free worldwide with zero premium paywalls.
           </p>
         </div>
       </div>
 
-      {/* Direct Contact Invitation */}
-      <div className="p-8 rounded-3xl bg-neutral-900 text-white space-y-4 text-center">
-        <h2 className="text-xl font-bold">Have an idea or spotted a bug?</h2>
-        <p className="text-xs text-neutral-400 max-w-md mx-auto leading-relaxed">
-          Our engineering team reviews feedback daily and actively implements requested micro-tools. Reach out anytime through our secure portal.
-        </p>
-        <div>
+      {/* Contact CTA */}
+      <div className="p-7 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2">
+            <Layers className="w-4 h-4 text-[#3B82F6]" /> Suggest a Utility or Report an Issue
+          </h2>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Need a new file converter, region tax bracket, or bug fix? Contact our engineering maintainers directly.
+          </p>
+        </div>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <Link
+            href="/privacy-policy"
+            className="h-9 px-3.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] hover:border-[var(--border-focus)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center"
+          >
+            Privacy Policy
+          </Link>
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-neutral-950 font-bold text-xs transition shadow-md"
+            className="h-9 px-4 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-white font-medium text-xs inline-flex items-center gap-2 transition"
           >
-            <Mail className="w-4 h-4" /> Contact Engineering Team
+            <Mail className="w-3.5 h-3.5" /> Contact Team
           </Link>
         </div>
       </div>

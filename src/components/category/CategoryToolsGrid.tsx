@@ -70,68 +70,68 @@ export default function CategoryToolsGrid({
   return (
     <section className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-neutral-900 dark:text-white">
+        <h2 className="text-lg font-semibold text-[var(--text-primary)]">
           All {totalCount.toLocaleString()} Micro-Tools in {categoryName}
           {totalPages > 1 && !query.trim() ? ` (Page ${currentPage} of ${totalPages})` : ''}
         </h2>
         <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Filter all ${totalCount.toLocaleString()} tools...`}
-            className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs focus:outline-hidden focus:border-blue-500"
+            className="w-full h-10 pl-9 pr-3 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] placeholder-[var(--text-muted)] text-xs focus:outline-hidden focus:border-[var(--border-focus)]"
           />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
         {matching.slice(0, visibleCount).map((tool) => {
           const isPinned = pinnedSlugs.includes(tool.slug);
           return (
             <div
               key={tool.slug}
-              className="p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-500 hover:shadow-lg transition-all group flex flex-col justify-between"
+              className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] transition-colors group flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between text-[10px] text-neutral-400 mb-2">
-                  <span className="font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">
-                    Client Engine #{tool.id}
+                <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] mb-2">
+                  <span className="font-mono uppercase tracking-wider text-[#3B82F6]">
+                    Engine #{tool.id}
                   </span>
                   <button
                     type="button"
                     onClick={() => togglePinnedSlug(tool.slug)}
                     aria-label={isPinned ? `Unpin ${tool.title}` : `Pin ${tool.title}`}
-                    className={`p-1.5 rounded-lg transition cursor-pointer ${
-                      isPinned ? 'text-amber-500' : 'text-neutral-300 hover:text-amber-500'
+                    className={`p-1 rounded-md transition cursor-pointer ${
+                      isPinned ? 'text-[#F59E0B]' : 'text-[var(--text-muted)] hover:text-[#F59E0B]'
                     }`}
                   >
-                    <Star className={`w-4 h-4 ${isPinned ? 'fill-amber-500' : ''}`} />
+                    <Star className={`w-3.5 h-3.5 ${isPinned ? 'fill-[#F59E0B]' : ''}`} />
                   </button>
                 </div>
                 <Link href={`/tools/${tool.slug}`}>
-                  <h3 className="text-sm font-bold text-neutral-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
+                  <h3 className="text-xs font-semibold text-[var(--text-primary)] group-hover:text-[#3B82F6] transition-colors">
                     {tool.title}
                   </h3>
-                  <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-1.5 line-clamp-2">
+                  <p className="text-[11px] text-[var(--text-secondary)] mt-1 line-clamp-2 leading-relaxed">
                     {getToolBenefitDescription(tool.title, tool.slug, tool.category)}
                   </p>
                 </Link>
               </div>
               <Link
                 href={`/tools/${tool.slug}`}
-                className="mt-4 pt-3 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between text-xs font-semibold text-blue-600 dark:text-blue-400"
+                className="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] font-medium text-[#3B82F6]"
               >
-                <span>Launch Tool</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition" />
+                <span>Open Tool</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             </div>
           );
         })}
       </div>
 
-      {/* Filter Load More (only when client-side keyword search is active) */}
+      {/* Filter Load More */}
       {query.trim() && matching.length > visibleCount && (
         <div className="text-center pt-2">
           <button
@@ -142,31 +142,31 @@ export default function CategoryToolsGrid({
                 extra: (prev.q === query ? prev.extra : 0) + 120,
               }))
             }
-            className="min-h-[44px] px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer transition"
+            className="h-9 px-5 rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-medium cursor-pointer transition"
           >
             Load +120 Matching Tools
           </button>
         </div>
       )}
 
-      {/* Crawlable HTML Anchor Pagination (For Users & Search Engine Crawlers) */}
+      {/* Crawlable HTML Anchor Pagination */}
       {!query.trim() && totalPages > 1 && (
         <nav
           aria-label={`${categoryName} pages`}
-          className="flex flex-wrap items-center justify-center gap-2 pt-4"
+          className="flex flex-wrap items-center justify-center gap-1.5 pt-4 font-mono"
         >
           {currentPage > 1 && (
             <Link
               href={pageHref(currentPage - 1)}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-500 text-xs font-semibold flex items-center gap-1"
+              className="h-9 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] text-xs flex items-center gap-1 text-[var(--text-primary)]"
             >
-              <ChevronLeft className="w-4 h-4" /> Prev
+              <ChevronLeft className="w-3.5 h-3.5" /> Prev
             </Link>
           )}
           {pageWindow[0] > 1 && (
             <Link
               href={pageHref(1)}
-              className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs font-bold flex items-center justify-center"
+              className="h-9 min-w-[36px] px-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs flex items-center justify-center text-[var(--text-primary)]"
             >
               1
             </Link>
@@ -176,10 +176,10 @@ export default function CategoryToolsGrid({
               key={p}
               href={pageHref(p)}
               aria-current={p === currentPage ? 'page' : undefined}
-              className={`min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-center border transition ${
+              className={`h-9 min-w-[36px] px-2.5 rounded-lg text-xs flex items-center justify-center border transition ${
                 p === currentPage
-                  ? 'bg-blue-600 border-blue-600 text-white'
-                  : 'border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-500'
+                  ? 'bg-[#3B82F6] border-[#3B82F6] text-white'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] text-[var(--text-primary)]'
               }`}
             >
               {p}
@@ -188,7 +188,7 @@ export default function CategoryToolsGrid({
           {pageWindow[pageWindow.length - 1] < totalPages && (
             <Link
               href={pageHref(totalPages)}
-              className="min-h-[44px] min-w-[44px] px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 text-xs font-bold flex items-center justify-center"
+              className="h-9 min-w-[36px] px-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs flex items-center justify-center text-[var(--text-primary)]"
             >
               {totalPages}
             </Link>
@@ -196,9 +196,9 @@ export default function CategoryToolsGrid({
           {currentPage < totalPages && (
             <Link
               href={pageHref(currentPage + 1)}
-              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:border-blue-500 text-xs font-semibold flex items-center gap-1"
+              className="h-9 px-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-focus)] text-xs flex items-center gap-1 text-[var(--text-primary)]"
             >
-              Next <ChevronRight className="w-4 h-4" />
+              Next <ChevronRight className="w-3.5 h-3.5" />
             </Link>
           )}
         </nav>
