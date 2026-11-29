@@ -25,13 +25,13 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: SITE_BRAND_FULL,
     type: 'website',
-    images: [{ url: `${SITE_OG_IMAGE}?v=3`, width: 512, height: 512, alt: SITE_BRAND_FULL }],
+    images: [{ url: SITE_OG_IMAGE, width: 512, height: 512, alt: SITE_BRAND_FULL }],
   },
   twitter: {
     card: 'summary_large_image',
     title: `${SITE_BRAND_FULL} — Every PDF, Image & Dev Utility. Zero Uploads.`,
     description: `Privacy-first offline PWA at snaptool.me — ${TOTAL_TOOLS_LABEL} client-side utilities with zero server uploads.`,
-    images: [`${SITE_OG_IMAGE}?v=3`],
+    images: [SITE_OG_IMAGE],
   },
 };
 

@@ -31,7 +31,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  manifest: '/manifest.json?v=3',
+  manifest: '/manifest.json',
   title: {
     default: `${SITE_BRAND_FULL} — ${TOTAL_TOOLS_LABEL} Free Offline & Private Browser Micro-Tools`,
     template: `%s | ${SITE_BRAND_FULL}`,
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: `${SITE_OG_IMAGE}?v=3`,
+        url: SITE_OG_IMAGE,
         width: 512,
         height: 512,
         alt: `${SITE_BRAND_FULL} — Precision Offline Browser Tools`,
@@ -85,20 +85,18 @@ export const metadata: Metadata = {
     title: `${SITE_BRAND_FULL} — Every PDF, Image & Dev Utility. Zero Uploads.`,
     description:
       'Run PDF, smart image, passport photo, VAT/tax & dev pipelines 100% offline in browser RAM at snaptool.me.',
-    images: [`${SITE_OG_IMAGE}?v=3`],
+    images: [SITE_OG_IMAGE],
   },
   icons: {
     icon: [
-      { url: '/favicon.ico?v=3', sizes: 'any' },
-      { url: '/favicon.png?v=3', sizes: '96x96', type: 'image/png' },
-      { url: '/icon-192.png?v=3', sizes: '192x192', type: 'image/png' },
-      { url: '/icon.svg?v=3', type: 'image/svg+xml' },
-      { url: '/favicon.svg?v=3', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '48x48', type: 'image/x-icon' },
+      { url: '/favicon.png', sizes: '96x96', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
     ],
-    shortcut: '/favicon.ico?v=3',
+    shortcut: '/favicon.ico',
     apple: [
-      { url: '/apple-touch-icon.png?v=3', sizes: '180x180', type: 'image/png' },
-      { url: '/apple-icon.svg?v=3', type: 'image/svg+xml' },
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
     ],
   },
 };
@@ -119,7 +117,7 @@ export default function RootLayout({
         url: SITE_URL,
         logo: {
           '@type': 'ImageObject',
-          url: `${SITE_OG_IMAGE}?v=3`,
+          url: SITE_OG_IMAGE,
           width: 512,
           height: 512,
         },
