@@ -1,4 +1,5 @@
 import { appendDailyUtilityTools } from './expandedPack25k';
+import { appendInternationalTools } from './internationalPack';
 
 export type ToolEngine =
   | 'pdf'
@@ -1202,6 +1203,7 @@ export function buildAllTools(baseSeeds: SeedEntry[]): CompactToolSeed[] {
     }
   }
 
+  appendInternationalTools(list, seenSlugs, nextId, addTool);
   appendDailyUtilityTools(list, seenSlugs, nextId, addTool);
 
   return list;

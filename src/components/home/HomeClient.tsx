@@ -70,9 +70,9 @@ const STARTER_PIN_SLUGS = [
   'pdf-compressor-target-kb',
   'image-compressor-lossy-lossless',
   'pdf-merge',
-  'indian-passport-size-photo-maker-a4-sheet',
+  'global-passport-photo-studio',
   'json-formatter-validator',
-  'indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla',
+  'global-land-area-converter',
 ];
 
 function getCategoryMetaStyle(slug: string): { icon: React.ReactNode; color: string } {
@@ -172,24 +172,24 @@ export default function HomeClient({ locale }: { locale?: SupportedLocale } = {}
         ? [
             { label: 'UPSC Photo', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=upsc-photo' },
             { label: 'TNPSC', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=tnpsc-photo' },
-            { label: '2x2" US', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=us-passport' },
+            { label: '2x2" US', href: '/tools/us-passport-photo-maker' },
           ]
         : region === 'UK' || region === 'EU' || region === 'AU'
           ? [
-              { label: '35x45mm Visa', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=uk-eu-passport' },
-              { label: '2x2" US', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=us-passport' },
-              { label: 'Canada 50x70', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=ca-passport' },
+              { label: '35x45mm Visa', href: '/tools/schengen-eu-passport-photo-maker' },
+              { label: '2x2" US', href: '/tools/us-passport-photo-maker' },
+              { label: 'Canada 50x70', href: '/tools/canada-passport-photo-maker' },
             ]
           : region === 'CA'
             ? [
-                { label: 'Canada IRCC', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=ca-passport' },
-                { label: '2x2" US Visa', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=us-passport' },
-                { label: '35x45mm EU', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=uk-eu-passport' },
+                { label: 'Canada IRCC', href: '/tools/canada-passport-photo-maker' },
+                { label: '2x2" US Visa', href: '/tools/us-passport-photo-maker' },
+                { label: '35x45mm EU', href: '/tools/schengen-eu-passport-photo-maker' },
               ]
             : [
-                { label: '2x2" US Passport', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=us-passport' },
-                { label: '35x45mm UK/EU', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=uk-eu-passport' },
-                { label: 'Canada IRCC', href: '/tools/indian-passport-size-photo-maker-a4-sheet?preset=ca-passport' },
+                { label: '2x2" US Passport', href: '/tools/us-passport-photo-maker' },
+                { label: '35x45mm UK/EU', href: '/tools/uk-passport-photo-maker' },
+                { label: 'All 195 Countries', href: '/global' },
               ];
 
     const financePresets: BentoWorkspacePreset[] =
@@ -201,14 +201,14 @@ export default function HomeClient({ locale }: { locale?: SupportedLocale } = {}
           ]
         : region === 'UK' || region === 'EU'
           ? [
-              { label: 'PAYE / Tax', href: '/tools/indian-income-tax-calculator-new-vs-old-regime' },
-              { label: 'VAT Calc', href: '/tools/gst-calculator-5-12-18-28' },
-              { label: 'Mortgage EMI', href: '/tools/home-loan-emi-calculator' },
+              { label: 'UK PAYE Tax', href: '/tools/uk-paye-income-tax-calculator' },
+              { label: 'EU / UK VAT', href: '/tools/eu-vat-calculator' },
+              { label: 'Mortgage Calc', href: '/tools/us-mortgage-payment-calculator' },
             ]
           : [
-              { label: '401(k) / Compound', href: '/tools/compound-interest-calculator' },
-              { label: 'Federal Tax', href: '/tools/indian-income-tax-calculator-new-vs-old-regime' },
-              { label: 'Sales Tax / VAT', href: '/tools/gst-calculator-5-12-18-28' },
+              { label: '401(k) & Roth', href: '/tools/us-401k-retirement-calculator' },
+              { label: 'US Federal Tax', href: '/tools/us-federal-income-tax-calculator' },
+              { label: 'US Mortgage', href: '/tools/us-mortgage-payment-calculator' },
             ];
 
     const landPresets: BentoWorkspacePreset[] =
@@ -219,9 +219,9 @@ export default function HomeClient({ locale }: { locale?: SupportedLocale } = {}
             { label: 'Acre / Sq Ft', href: '/tools/acre-to-sq-feet-converter' },
           ]
         : [
-            { label: 'Acres / Sq Ft', href: '/tools/acre-to-sq-feet-converter' },
-            { label: 'Hectares / m²', href: '/tools/indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla' },
-            { label: 'Unit Matrix', href: '/category/unit-measurement-converters' },
+            { label: 'Acres / Hectares', href: '/tools/global-land-area-converter' },
+            { label: 'Sq Ft / Sq m', href: '/tools/sq-feet-to-sq-meter-converter' },
+            { label: 'All Units', href: '/category/unit-measurement-converters' },
           ];
 
     return [
@@ -253,11 +253,11 @@ export default function HomeClient({ locale }: { locale?: SupportedLocale } = {}
       },
       {
         id: 'master-exam-photo',
-        slug: 'indian-passport-size-photo-maker-a4-sheet',
+        slug: region === 'IN' ? 'indian-passport-size-photo-maker-a4-sheet' : 'global-passport-photo-studio',
         title: 'Global Passport & ID Studio',
         badge: `${profile.shortLabel} ID Standard`,
         accentHex: '#F59E0B',
-        description: 'Crop 2x2" US, 35x45mm EU/UK & exam photos onto print-ready sheets.',
+        description: 'Crop 2x2" US, 35x45mm EU/UK, Canada IRCC & 195-country ID photos.',
         presets: idPresets,
       },
       {
@@ -284,11 +284,11 @@ export default function HomeClient({ locale }: { locale?: SupportedLocale } = {}
       },
       {
         id: 'master-land',
-        slug: 'indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla',
+        slug: region === 'IN' ? 'indian-land-area-converter-cent-ground-guntha-bigha-kanal-marla' : 'global-land-area-converter',
         title: 'Universal Unit & Land Matrix',
         badge: 'Unit Matrix',
         accentHex: '#6366F1',
-        description: 'Convert Acres, Sq Ft, Hectares, m², Cents, Grounds, Guntha & Bigha.',
+        description: 'Convert Acres, Hectares, Sq Ft, Sq Meters & regional land units.',
         presets: landPresets,
       },
     ];
@@ -536,6 +536,13 @@ export default function HomeClient({ locale }: { locale?: SupportedLocale } = {}
                 {REGION_PROFILES[code].shortLabel}
               </button>
             ))}
+            <Link
+              href="/global"
+              prefetch={false}
+              className="px-2 py-0.5 rounded-md font-mono border border-[#10B981]/35 bg-[#10B981]/10 text-[#10B981] hover:border-[#10B981] transition inline-flex items-center gap-1"
+            >
+              <Globe className="w-3 h-3" /> All 195 Countries &rarr;
+            </Link>
           </div>
         </div>
       </section>

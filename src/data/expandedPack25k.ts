@@ -479,29 +479,8 @@ export function appendDailyUtilityTools(
   }
 
   // =========================================================================
-  // 9F. DAILY SHOPPING DISCOUNTS, GST BILLING, TIP SPLIT, FUEL & ELECTRICITY (~2,200 Tools)
+  // 9F. GST SLABS & TRIP FUEL ESTIMATORS (Over-specific ₹ retail/tip/appliance permutations pruned & 301-redirected in next.config.ts)
   // =========================================================================
-  const retailPrices = [
-    199, 299, 399, 499, 599, 699, 799, 999, 1299, 1499, 1999, 2499, 2999,
-    3999, 4999, 5999, 7999, 9999, 14999, 19999, 24999, 29999, 39999, 49999,
-    74999, 99999, 149999, 199999,
-  ];
-  const discountSlabs = [5, 10, 12, 15, 20, 25, 30, 33, 35, 40, 45, 50, 60, 70, 75, 80];
-  for (const price of retailPrices) {
-    for (const disc of discountSlabs) {
-      add(
-        list,
-        seenSlugs,
-        nextId,
-        `${disc}-percent-off-${price}-price-calculator`,
-        `${disc}% Off Discount on ₹${price.toLocaleString('en-IN')} Sale Calculator`,
-        'business-ecommerce-accounting',
-        'calculator',
-        { formula: 'discount', v1: price, v2: disc, v3: 1 }
-      );
-    }
-  }
-
   const gstPrices = [500, 1000, 1500, 2000, 2500, 5000, 7500, 10000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000, 200000, 500000];
   for (const gp of gstPrices) {
     for (const slab of [3, 5, 12, 18, 28]) {
@@ -515,26 +494,6 @@ export function appendDailyUtilityTools(
         'calculator',
         { formula: 'gst', v1: gp, v2: slab, v3: 1 }
       );
-    }
-  }
-
-  const billAmounts = [500, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000];
-  const billPeople = [2, 3, 4, 5, 6, 8, 10];
-  const tipRates = [0, 5, 10, 15];
-  for (const bAmt of billAmounts) {
-    for (const ppl of billPeople) {
-      for (const tip of tipRates) {
-        add(
-          list,
-          seenSlugs,
-          nextId,
-          `split-${bAmt}-bill-${ppl}-ways-${tip}-tip`,
-          `Split ₹${bAmt} Restaurant Bill Between ${ppl} (${tip}% Tip)`,
-          'business-ecommerce-accounting',
-          'calculator',
-          { formula: 'tip-split', v1: bAmt, v2: tip, v3: ppl }
-        );
-      }
     }
   }
 
@@ -558,43 +517,6 @@ export function appendDailyUtilityTools(
           'date-time-travel-utilities',
           'calculator',
           { formula: 'fuel-cost', v1: d, v2: m, v3: ft.rate }
-        );
-      }
-    }
-  }
-
-  // Home Appliance Electricity Bill Calculators
-  const appliances: [string, string, number][] = [
-    ['1-5-ton-ac', '1.5 Ton Split AC', 1500],
-    ['1-ton-inverter-ac', '1 Ton Inverter AC', 1000],
-    ['2-ton-ac', '2 Ton Split AC', 2000],
-    ['water-geyser', 'Electric Water Geyser', 2000],
-    ['room-heater', 'Room Heater', 1500],
-    ['refrigerator', 'Double-Door Fridge', 220],
-    ['ceiling-fan', 'Ceiling Fan', 75],
-    ['bldc-fan', 'BLDC Energy Saver Fan', 32],
-    ['led-tv', '55-Inch LED TV', 110],
-    ['gaming-pc', 'Desktop / Gaming PC', 450],
-    ['washing-machine', 'Washing Machine', 500],
-    ['induction-stove', 'Induction Cooktop', 1800],
-    ['microwave-oven', 'Microwave Oven', 1200],
-    ['water-motor', '1 HP Water Pump Motor', 750],
-    ['ev-scooter-charger', 'EV Scooter Charger', 600],
-  ];
-  const appHours = [1, 2, 4, 6, 8, 10, 12, 16, 24];
-  const tariffs = [5, 7, 8, 10];
-  for (const [aSlug, aName, watts] of appliances) {
-    for (const hrs of appHours) {
-      for (const tar of tariffs) {
-        add(
-          list,
-          seenSlugs,
-          nextId,
-          `${aSlug}-${hrs}hrs-at-${tar}-rs-electricity-bill`,
-          `${aName} (${watts}W, ${hrs}h/day @ ₹${tar}/unit) Monthly Bill`,
-          'hardware-browser-utilities',
-          'calculator',
-          { formula: 'electricity-bill', v1: watts, v2: hrs, v3: tar }
         );
       }
     }

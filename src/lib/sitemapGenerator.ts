@@ -94,6 +94,7 @@ export function buildShardUrlsetXml(shardFile: string): string | null {
     const coreEntries: Array<[string, 'daily' | 'weekly' | 'monthly', string]> = [
       [SITE_URL, 'daily', '1.0'],
       [`${SITE_URL}/directory`, 'daily', '0.95'],
+      [`${SITE_URL}/global`, 'daily', '0.95'],
       [`${SITE_URL}/studio/invoice`, 'weekly', '0.9'],
       [`${SITE_URL}/studio/signature`, 'weekly', '0.9'],
       [`${SITE_URL}/studio/resume`, 'weekly', '0.9'],

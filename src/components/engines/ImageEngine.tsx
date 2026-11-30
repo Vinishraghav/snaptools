@@ -149,11 +149,39 @@ export default function ImageEngine({ tool }: { tool: ToolDef }) {
             ? 100
             : 0;
 
-  const initialPreset = urlPresetParam
-    ? (EXAM_IMAGE_PRESETS.find((p) => p.id === urlPresetParam) ?? null)
-    : isPassportOrExam
-      ? EXAM_IMAGE_PRESETS[0]
-      : null;
+  const specPresetId = typeof spec.presetId === 'string' ? spec.presetId : '';
+  const matchedSlugPreset = useMemo(() => {
+    if (urlPresetParam) return EXAM_IMAGE_PRESETS.find((p) => p.id === urlPresetParam) ?? null;
+    if (specPresetId) return EXAM_IMAGE_PRESETS.find((p) => p.id === specPresetId) ?? null;
+    if (slug.includes('us-passport') || slug.includes('united-states-passport')) {
+      return EXAM_IMAGE_PRESETS.find((p) => p.id === 'us-passport') ?? null;
+    }
+    if (slug.includes('canada-passport')) {
+      return EXAM_IMAGE_PRESETS.find((p) => p.id === 'ca-passport') ?? null;
+    }
+    if (slug.includes('australia-passport')) {
+      return EXAM_IMAGE_PRESETS.find((p) => p.id === 'au-passport') ?? null;
+    }
+    if (slug.includes('singapore-passport')) {
+      return EXAM_IMAGE_PRESETS.find((p) => p.id === 'sg-passport') ?? null;
+    }
+    if (slug.includes('china-passport')) {
+      return EXAM_IMAGE_PRESETS.find((p) => p.id === 'china-visa-photo') ?? null;
+    }
+    if (slug.includes('uk-') || slug.includes('schengen') || slug.includes('eu-')) {
+      return EXAM_IMAGE_PRESETS.find((p) => p.id === 'uk-eu-passport') ?? null;
+    }
+    if (isPassportOrExam) {
+      return (
+        EXAM_IMAGE_PRESETS.find((p) => p.region === region) ??
+        EXAM_IMAGE_PRESETS.find((p) => p.id === 'us-passport') ??
+        EXAM_IMAGE_PRESETS[0]
+      );
+    }
+    return null;
+  }, [urlPresetParam, specPresetId, slug, isPassportOrExam, region]);
+
+  const initialPreset = matchedSlugPreset;
 
   const initialPipedImages = useMemo(() => {
     if (!payload || payload.files.length === 0) return [];

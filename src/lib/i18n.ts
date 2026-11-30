@@ -1,4 +1,5 @@
 import { SITE_URL, SITE_BRAND_FULL } from '@/lib/siteConfig';
+import { TOTAL_TOOLS_LABEL } from '@/data/catalogMeta';
 
 export const SUPPORTED_LOCALES = ['en', 'es', 'de', 'fr', 'pt', 'ar'] as const;
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
@@ -28,7 +29,7 @@ const DICTIONARIES: Record<SupportedLocale, LocaleDictionary> = {
     code: 'en',
     name: 'English',
     dir: 'ltr',
-    heroPill: 'SnapTools (snaptool.me) • 25,694 Free Offline Browser Micro-Tools',
+    heroPill: `SnapTools (snaptool.me) • ${TOTAL_TOOLS_LABEL} Free Offline Browser Micro-Tools`,
     heroTitleStart: 'Global Browser Tools.',
     heroTitleAccent: 'Zero Uploads. Instant Offline PWA.',
     heroSubtitle:
@@ -45,7 +46,7 @@ const DICTIONARIES: Record<SupportedLocale, LocaleDictionary> = {
     code: 'es',
     name: 'Español',
     dir: 'ltr',
-    heroPill: 'SnapTools (snaptool.me) • 25,694 Herramientas Privadas Sin Subidas',
+    heroPill: `SnapTools (snaptool.me) • ${TOTAL_TOOLS_LABEL} Herramientas Privadas Sin Subidas`,
     heroTitleStart: 'Herramientas Web Globales.',
     heroTitleAccent: 'Sin Subidas. Modo Sin Conexión.',
     heroSubtitle:
@@ -62,7 +63,7 @@ const DICTIONARIES: Record<SupportedLocale, LocaleDictionary> = {
     code: 'de',
     name: 'Deutsch',
     dir: 'ltr',
-    heroPill: 'SnapTools (snaptool.me) • 25.694 Private Browser-Tools Offline',
+    heroPill: `SnapTools (snaptool.me) • ${TOTAL_TOOLS_LABEL} Private Browser-Tools Offline`,
     heroTitleStart: 'Globale Browser-Tools.',
     heroTitleAccent: 'Kein Upload. 100% Offline PWA.',
     heroSubtitle:
@@ -79,7 +80,7 @@ const DICTIONARIES: Record<SupportedLocale, LocaleDictionary> = {
     code: 'fr',
     name: 'Français',
     dir: 'ltr',
-    heroPill: 'SnapTools (snaptool.me) • 25 694 Outils Web Privés Hors Ligne',
+    heroPill: `SnapTools (snaptool.me) • ${TOTAL_TOOLS_LABEL} Outils Web Privés Hors Ligne`,
     heroTitleStart: 'Outils Web Mondiaux.',
     heroTitleAccent: 'Zéro Envoi Serveur. PWA Hors Ligne.',
     heroSubtitle:
@@ -96,7 +97,7 @@ const DICTIONARIES: Record<SupportedLocale, LocaleDictionary> = {
     code: 'pt',
     name: 'Português',
     dir: 'ltr',
-    heroPill: 'SnapTools (snaptool.me) • 25.694 Utilitários Privados Offline',
+    heroPill: `SnapTools (snaptool.me) • ${TOTAL_TOOLS_LABEL} Utilitários Privados Offline`,
     heroTitleStart: 'Ferramentas Web Globais.',
     heroTitleAccent: 'Zero Uploads. PWA Offline Rápido.',
     heroSubtitle:
@@ -113,7 +114,7 @@ const DICTIONARIES: Record<SupportedLocale, LocaleDictionary> = {
     code: 'ar',
     name: 'العربية',
     dir: 'rtl',
-    heroPill: 'SnapTools (snaptool.me) • 25,694 أداة متصفح خاصة تعمل بدون إنترنت',
+    heroPill: `SnapTools (snaptool.me) • ${TOTAL_TOOLS_LABEL} أداة متصفح خاصة تعمل بدون إنترنت`,
     heroTitleStart: 'أدوات متصفح عالمية.',
     heroTitleAccent: 'بدون رفع ملفات. تطبيق ويب فوري.',
     heroSubtitle:

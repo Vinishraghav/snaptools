@@ -133,6 +133,21 @@ const nextConfig: NextConfig = {
         destination: "/tools/pdf-split-by-range",
         permanent: true,
       },
+      {
+        source: "/tools/:disc(\\d+)-percent-off-:price(\\d+)-price-calculator",
+        destination: "/tools/discount-sale-price-calculator",
+        permanent: true,
+      },
+      {
+        source: "/tools/split-:amt(\\d+)-bill-:ppl(\\d+)-ways-:tip(\\d+)-tip",
+        destination: "/tools/us-tip-split-bill-calculator",
+        permanent: true,
+      },
+      {
+        source: "/tools/:slug(.*-at-\\d+-rs-electricity-bill)",
+        destination: "/tools/global-appliance-electricity-cost-calculator",
+        permanent: true,
+      },
     ];
   },
 };

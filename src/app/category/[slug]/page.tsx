@@ -25,6 +25,12 @@ interface CategoryPageProps {
 
 export const dynamic = 'force-dynamic';
 
+function resolveCategorySlug(slug: string): string {
+  return slug === 'global-finance-tax-calculators'
+    ? 'indian-finance-tax-calculators'
+    : slug;
+}
+
 export async function generateMetadata({
   params,
   searchParams,
@@ -34,7 +40,8 @@ export async function generateMetadata({
   const rawPage = parseInt(sp.page || '1', 10);
   const pageNum = !Number.isNaN(rawPage) && rawPage > 1 ? rawPage : 1;
 
-  const category = SYNCED_CATEGORIES.find((c) => c.slug === slug);
+  const resolvedSlug = resolveCategorySlug(slug);
+  const category = SYNCED_CATEGORIES.find((c) => c.slug === resolvedSlug);
   if (!category) return {};
 
   const pageSuffix = pageNum > 1 ? ` (Page ${pageNum})` : '';
@@ -42,15 +49,15 @@ export async function generateMetadata({
   const description = `${category.description} Browse ${category.count.toLocaleString()} browser-based utilities on ${SITE_BRAND_FULL} with zero uploads.`;
   const canonicalUrl =
     pageNum > 1
-      ? `${SITE_URL}/category/${category.slug}?page=${pageNum}`
-      : `${SITE_URL}/category/${category.slug}`;
+      ? `${SITE_URL}/category/${slug}?page=${pageNum}`
+      : `${SITE_URL}/category/${slug}`;
 
   return {
     title,
     description,
     alternates: {
       canonical: canonicalUrl,
-      languages: getHreflangAlternates(`/category/${category.slug}`),
+      languages: getHreflangAlternates(`/category/${slug}`),
     },
     openGraph: {
       title: `${title} | ${SITE_BRAND_FULL}`,
@@ -72,7 +79,8 @@ export async function generateMetadata({
 export default async function CategoryPage({ params, searchParams }: CategoryPageProps) {
   const { slug } = await params;
   const sp = searchParams ? await searchParams : {};
-  const category = SYNCED_CATEGORIES.find((c) => c.slug === slug);
+  const resolvedSlug = resolveCategorySlug(slug);
+  const category = SYNCED_CATEGORIES.find((c) => c.slug === resolvedSlug);
 
   if (!category) {
     notFound();

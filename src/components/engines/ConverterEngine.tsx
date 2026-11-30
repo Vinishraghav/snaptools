@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { ToolDef } from '@/data/toolsRegistry';
+import { useRegion } from '@/lib/regionContext';
 import { Copy, Check, ArrowLeftRight } from 'lucide-react';
 
 interface UnitGroup {
@@ -383,7 +384,10 @@ function formatNum(n: number): string {
 }
 
 export default function ConverterEngine({ tool }: { tool: ToolDef }) {
+  const { region } = useRegion();
   const detectedType = detectUnitGroup(tool);
+  const isIndiaLandSlug = /indian|cent|ground|bigha|guntha|kanal|marla|katha|ankadam/i.test(tool.slug);
+  const showIndiaLandContext = isIndiaLandSlug || region === 'IN';
   const isNumberBase = detectedType === 'number-base';
   const isTimezone = detectedType === 'timezone';
 
@@ -601,29 +605,33 @@ export default function ConverterEngine({ tool }: { tool: ToolDef }) {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-4">
           <div>
             <h2 className="text-lg sm:text-xl font-black text-neutral-900 dark:text-white">
-              Universal Unit &amp; Land Conversion Matrix
+              {showIndiaLandContext ? 'Universal & Regional Land Conversion Matrix' : 'Global Property & Land Area Matrix'}
             </h2>
             <p className="text-xs text-neutral-500 mt-0.5">
-              Convert simultaneously across Acres, Sq Ft, Hectares, Sq Meters, Cents, Grounds, Guntha, Kanal &amp; state Bigha.
+              {showIndiaLandContext
+                ? 'Convert simultaneously across Acres, Sq Ft, Hectares, Sq Meters, Cents, Grounds, Guntha, Kanal & state Bigha.'
+                : 'Convert simultaneously across Acres, Hectares, Square Feet, Square Meters, Square Yards, Square Km & regional units.'}
             </p>
           </div>
-          <div className="w-full md:w-72">
-            <label className="block text-[10px] font-bold uppercase text-neutral-400 mb-1">
-              Bigha / Katha State Standard
-            </label>
-            <select
-              value={bighaStateId}
-              onChange={(e) => setBighaStateId(e.target.value)}
-              aria-label="Select state Bigha standard"
-              className="w-full min-h-[44px] px-3 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/30 text-xs font-bold text-neutral-900 dark:text-white cursor-pointer"
-            >
-              {BIGHA_STATES.map((st) => (
-                <option key={st.id} value={st.id}>
-                  {st.label}
-                </option>
-              ))}
-            </select>
-          </div>
+          {showIndiaLandContext && (
+            <div className="w-full md:w-72">
+              <label className="block text-[10px] font-bold uppercase text-neutral-400 mb-1">
+                Bigha / Katha State Standard
+              </label>
+              <select
+                value={bighaStateId}
+                onChange={(e) => setBighaStateId(e.target.value)}
+                aria-label="Select state Bigha standard"
+                className="w-full min-h-[44px] px-3 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/30 text-xs font-bold text-neutral-900 dark:text-white cursor-pointer"
+              >
+                {BIGHA_STATES.map((st) => (
+                  <option key={st.id} value={st.id}>
+                    {st.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         {/* Top Input Panel */}
@@ -658,10 +666,22 @@ export default function ConverterEngine({ tool }: { tool: ToolDef }) {
         {/* Live Plot Dimension Equivalency Banner */}
         <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/30 space-y-3">
           <div className="text-sm sm:text-base font-extrabold text-emerald-900 dark:text-emerald-200">
-            {landValue.toLocaleString()} {fromUnitObj.label} ={' '}
-            {Math.round(totalSqFt).toLocaleString()} Sq. Ft. &asymp;{' '}
-            {Number(centsVal.toFixed(2)).toLocaleString()} Cents &asymp;{' '}
-            {Number(groundsVal.toFixed(2)).toLocaleString()} Grounds
+            {showIndiaLandContext ? (
+              <>
+                {landValue.toLocaleString()} {fromUnitObj.label} ={' '}
+                {Math.round(totalSqFt).toLocaleString()} Sq. Ft. &asymp;{' '}
+                {Number(centsVal.toFixed(2)).toLocaleString()} Cents &asymp;{' '}
+                {Number(groundsVal.toFixed(2)).toLocaleString()} Grounds
+              </>
+            ) : (
+              <>
+                {landValue.toLocaleString()} {fromUnitObj.label} ={' '}
+                {Math.round(totalSqFt).toLocaleString()} Sq. Ft. &bull;{' '}
+                {Number((totalSqFt * SQM_PER_SQFT).toFixed(2)).toLocaleString()} m&sup2; &bull;{' '}
+                {Number((totalSqFt / 43560).toFixed(4)).toLocaleString()} Acres &bull;{' '}
+                {Number((totalSqFt / 107639.104167).toFixed(4)).toLocaleString()} Hectares
+              </>
+            )}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-700 dark:text-neutral-300">
             <span>

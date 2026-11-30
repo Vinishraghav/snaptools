@@ -200,6 +200,14 @@ export default function Header() {
                 <span>Index</span>
                 <span className="font-mono text-[10px] text-[var(--text-muted)]">{TOTAL_TOOLS_LABEL}</span>
               </Link>
+              <Link
+                href="/global"
+                prefetch={false}
+                className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition font-medium"
+              >
+                <Globe className="w-3.5 h-3.5 text-[#10B981]" />
+                <span>195 Countries</span>
+              </Link>
             </div>
           </div>
 

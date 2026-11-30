@@ -21,6 +21,7 @@ type CalcKind =
   | 'income-tax'
   | 'emi'
   | 'sip'
+  | '401k'
   | 'ppf'
   | 'epf'
   | 'nps'
@@ -35,6 +36,8 @@ type CalcKind =
   | 'gst'
   | 'salary'
   | 'inflation'
+  | 'electricity-bill'
+  | 'gpa-4'
   | 'bmi'
   | 'bmr'
   | 'water'
@@ -253,30 +256,73 @@ function computeOldRegimeTaxFY2627(
 }
 
 function detectCalcType(tool: ToolDef): CalcKind {
+  const formula = typeof tool.spec?.formula === 'string' ? tool.spec.formula : '';
+  if (formula === 'us-federal-tax' || formula === 'uk-paye') return 'income-tax';
+  if (formula === '401k' || formula === 'roth-ira') return '401k';
+  if (formula === 'mortgage') return 'emi';
+  if (formula === 'vat') return 'gst';
+  if (formula === 'tip-split') return 'tip';
+  if (formula === 'discount') return 'discount';
+  if (formula === 'margin' || formula === 'markup-target') return 'margin';
+  if (formula === 'electricity-bill') return 'electricity-bill';
+  if (formula === 'gpa-4' || formula === 'cgpa') return 'gpa-4';
+
   const slug = tool.slug.toLowerCase();
-  if (slug.includes('income-tax') || slug.includes('tax-regime') || slug.includes('itr-')) return 'income-tax';
+  if (
+    slug.includes('income-tax') ||
+    slug.includes('federal-tax') ||
+    slug.includes('paycheck-tax') ||
+    slug.includes('paye') ||
+    slug.includes('1099') ||
+    slug.includes('tax-regime') ||
+    slug.includes('itr-')
+  ) {
+    return 'income-tax';
+  }
+  if (
+    slug.includes('401k') ||
+    slug.includes('roth-ira') ||
+    slug.includes('traditional-ira') ||
+    slug.includes('superannuation') ||
+    slug.includes('fire-early-retirement') ||
+    slug.includes('hsa-')
+  ) {
+    return '401k';
+  }
   if (slug.includes('ppf') || slug.includes('public-provident')) return 'ppf';
   if (slug.includes('epf') || slug.includes('employee-provident') || slug.includes('pf-calculator')) return 'epf';
   if (slug.includes('nps') || slug.includes('national-pension')) return 'nps';
-  if (slug.includes('sip') || slug.includes('mutual-fund')) return 'sip';
-  if (slug.includes('emi') || slug.includes('home-loan') || slug.includes('car-loan') || slug.includes('personal-loan') || slug.includes('loan')) return 'emi';
+  if (slug.includes('sip') || slug.includes('mutual-fund') || slug.includes('isa-calculator') || slug.includes('rrsp') || slug.includes('529')) return 'sip';
+  if (
+    slug.includes('mortgage') ||
+    slug.includes('stamp-duty') ||
+    slug.includes('emi') ||
+    slug.includes('home-loan') ||
+    slug.includes('car-loan') ||
+    slug.includes('personal-loan') ||
+    slug.includes('loan')
+  ) {
+    return 'emi';
+  }
   if (slug.includes('fd-') || slug.includes('fixed-deposit')) return 'fd';
   if (slug.includes('rd-') || slug.includes('recurring-deposit')) return 'rd';
-  if (slug.includes('compound')) return 'compound';
+  if (slug.includes('compound') || slug.includes('dividend')) return 'compound';
   if (slug.includes('cagr')) return 'cagr';
   if (slug.includes('discount') || slug.includes('sale')) return 'discount';
-  if (slug.includes('tip-')) return 'tip';
+  if (slug.includes('tip-') || slug.includes('-tip-')) return 'tip';
+  if (slug.includes('electricity') || slug.includes('kwh')) return 'electricity-bill';
+  if (slug.includes('gpa') || slug.includes('cgpa') || slug.includes('honours-degree')) return 'gpa-4';
   if (slug.includes('percentage')) return 'percentage';
-  if (slug.includes('margin') || slug.includes('markup')) return 'margin';
-  if (slug.includes('gst')) return 'gst';
-  if (slug.includes('salary') || slug.includes('paycheck')) return 'salary';
+  if (slug.includes('margin') || slug.includes('markup') || slug.includes('stripe-') || slug.includes('paypal-') || slug.includes('amazon-fba') || slug.includes('shopify-') || slug.includes('etsy-') || slug.includes('ebay-')) return 'margin';
+  if (slug.includes('gst') || slug.includes('vat') || slug.includes('sales-tax')) return 'gst';
+  if (slug.includes('salary') || slug.includes('paycheck') || slug.includes('brutto-netto')) return 'salary';
   if (slug.includes('inflation')) return 'inflation';
   if (slug.includes('bmi')) return 'bmi';
   if (slug.includes('bmr') || slug.includes('tdee') || slug.includes('calorie')) return 'bmr';
   if (slug.includes('water-intake')) return 'water';
   if (slug.includes('sleep')) return 'sleep';
   if (slug.includes('pace')) return 'pace';
-  if (slug.includes('days-between') || slug.includes('countdown') || slug.includes('date-calculator')) return 'date-diff';
+  if (slug.includes('days-between') || slug.includes('countdown') || slug.includes('date-calculator') || slug.includes('schengen')) return 'date-diff';
   if (slug.includes('age') || tool.category === 'date-time-calculators') return 'age';
   if (tool.category === 'health-fitness-nutrition') return 'bmi';
   return 'emi';
@@ -396,18 +442,71 @@ function SvgDonutAndBars({
   );
 }
 
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  USD: '$',
+  GBP: '£',
+  EUR: '€',
+  INR: '₹',
+  CAD: 'C$',
+  AUD: 'A$',
+  JPY: '¥',
+  CHF: 'CHF ',
+  SGD: 'S$',
+  AED: 'AED ',
+  SAR: 'SAR ',
+};
+
 export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
   const calcType = detectCalcType(tool);
   const { region, profile } = useRegion();
-  const isIndiaSpecificSlug = /indian-|ppf|epf|nps|gst|lakhs|crore/i.test(tool.slug);
-  const activeCurrencySym = isIndiaSpecificSlug ? '₹' : profile.currencySymbol;
-  const activeNumberLocale = isIndiaSpecificSlug ? 'en-IN' : profile.numberLocale;
+  const slugLower = tool.slug.toLowerCase();
+  const spec = (tool.spec ?? {}) as Record<string, string | number | boolean | undefined>;
+  const specV1 = typeof spec.v1 === 'number' ? spec.v1 : undefined;
+  const specV2 = typeof spec.v2 === 'number' ? spec.v2 : undefined;
+  const specV3 = typeof spec.v3 === 'number' ? spec.v3 : undefined;
+  const specCurrency = typeof spec.currency === 'string' ? spec.currency : undefined;
+
+  const isIndiaSpecificSlug = /indian-|ppf|epf|nps|lakhs|crore|gratuity|-lpa-|\bgst-\d|-percent-gst|\bbima\b/i.test(tool.slug);
+  const isGlobalForcedUsd = /^us-|\bus-|\b401k\b|\broth-ira\b|-usd\b|\bhsa-\b|\b529-/.test(slugLower);
+  const isUkForced = /^uk-|stamp-duty|paye/.test(slugLower);
+  const isEuForced = /^eu-|germany-|france-|spain-|italy-|netherlands-/.test(slugLower);
+
+  const activeCurrencySym = isIndiaSpecificSlug
+    ? '₹'
+    : specCurrency && CURRENCY_SYMBOLS[specCurrency]
+      ? CURRENCY_SYMBOLS[specCurrency]
+      : specCurrency
+        ? `${specCurrency} `
+        : isGlobalForcedUsd
+          ? '$'
+          : isUkForced
+            ? '£'
+            : isEuForced
+              ? '€'
+              : profile.currencySymbol;
+  const activeNumberLocale = isIndiaSpecificSlug
+    ? 'en-IN'
+    : isGlobalForcedUsd
+      ? 'en-US'
+      : isUkForced
+        ? 'en-GB'
+        : profile.numberLocale;
   const fmtMoney = (n: number) => formatCurrency(n, activeCurrencySym, activeNumberLocale);
 
-  const [taxCountry, setTaxCountry] = useState<'IN' | 'US' | 'UK'>(() =>
-    isIndiaSpecificSlug || region === 'IN' ? 'IN' : region === 'UK' || region === 'EU' ? 'UK' : 'US'
-  );
-  const [usContrib401k, setUsContrib401k] = useState<number>(6000);
+  const initialTaxCountry: 'IN' | 'US' | 'UK' = isIndiaSpecificSlug
+    ? 'IN'
+    : isUkForced
+      ? 'UK'
+      : isGlobalForcedUsd || !isIndiaSpecificSlug
+        ? region === 'IN'
+          ? 'IN'
+          : region === 'UK' || region === 'EU'
+            ? 'UK'
+            : 'US'
+        : 'US';
+
+  const [taxCountry, setTaxCountry] = useState<'IN' | 'US' | 'UK'>(initialTaxCountry);
+  const [usContrib401k, setUsContrib401k] = useState<number>(specV2 ?? 6000);
 
   const isIndiaFinance =
     isIndiaSpecificSlug ||
@@ -416,34 +515,87 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
       calcType === 'epf' ||
       calcType === 'nps');
 
-  // Common Financial Inputs
-  const [principal, setPrincipal] = useState<number>(
-    calcType === 'sip' ? 15000 : calcType === 'ppf' ? 150000 : calcType === 'nps' ? 10000 : 3500000
-  );
-  const [rate, setRate] = useState<number>(
-    calcType === 'emi'
-      ? 8.5
-      : calcType === 'sip'
-        ? 12
-        : calcType === 'ppf'
-          ? 7.1
-          : calcType === 'epf'
-            ? 8.25
+  // Common Financial Inputs honoring tool.spec defaults & regional scales
+  const defaultPrincipal =
+    specV1 !== undefined
+      ? specV1
+      : calcType === '401k'
+        ? 95000
+        : calcType === 'sip'
+          ? isIndiaSpecificSlug || region === 'IN'
+            ? 15000
+            : 600
+          : calcType === 'ppf'
+            ? 150000
             : calcType === 'nps'
-              ? 10
-              : 7
-  );
-  const [tenureYears, setTenureYears] = useState<number>(
-    calcType === 'ppf' ? 15 : calcType === 'epf' || calcType === 'nps' ? 25 : 20
-  );
+              ? 10000
+              : calcType === 'emi'
+                ? isIndiaSpecificSlug || region === 'IN'
+                  ? 3500000
+                  : 400000
+                : calcType === 'tip' || calcType === 'discount' || calcType === 'margin'
+                  ? 120
+                  : calcType === 'electricity-bill'
+                    ? 1500
+                    : calcType === 'gpa-4'
+                      ? 3.7
+                      : 1000;
+
+  const defaultRate =
+    specV2 !== undefined
+      ? specV2
+      : calcType === 'emi'
+        ? isIndiaSpecificSlug || region === 'IN'
+          ? 8.5
+          : 6.5
+        : calcType === '401k'
+          ? 6
+          : calcType === 'sip'
+            ? isIndiaSpecificSlug || region === 'IN'
+              ? 12
+              : 8
+            : calcType === 'ppf'
+              ? 7.1
+              : calcType === 'epf'
+                ? 8.25
+                : calcType === 'nps'
+                  ? 10
+                  : calcType === 'tip'
+                    ? 18
+                    : calcType === 'discount'
+                      ? 25
+                      : 7;
+
+  const defaultTenure =
+    specV3 !== undefined
+      ? specV3
+      : calcType === 'ppf'
+        ? 15
+        : calcType === 'epf' || calcType === 'nps' || calcType === '401k'
+          ? 25
+          : calcType === 'emi'
+            ? isIndiaSpecificSlug || region === 'IN'
+              ? 20
+              : 30
+            : calcType === 'tip'
+              ? 2
+              : calcType === 'electricity-bill'
+                ? 0.16
+                : 20;
+
+  const [principal, setPrincipal] = useState<number>(defaultPrincipal);
+  const [rate, setRate] = useState<number>(defaultRate);
+  const [tenureYears, setTenureYears] = useState<number>(defaultTenure);
 
   // EPF specific
   const [basicMonthly, setBasicMonthly] = useState<number>(45000);
   const [empContribPct, setEmpContribPct] = useState<number>(12);
   const [annualHikePct, setAnnualHikePct] = useState<number>(6);
 
-  // Income Tax FY 2026-27 specific
-  const [grossSalary, setGrossSalary] = useState<number>(1500000);
+  // Income Tax (US Federal / UK PAYE / India FY 2026-27)
+  const [grossSalary, setGrossSalary] = useState<number>(
+    specV1 ?? (initialTaxCountry === 'IN' ? 1500000 : initialTaxCountry === 'UK' ? 55000 : 95000)
+  );
   const [isSalaried, setIsSalaried] = useState<boolean>(true);
   const [ded80C, setDed80C] = useState<number>(150000);
   const [ded80D, setDed80D] = useState<number>(25000);
@@ -452,10 +604,12 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
 
   // Misc calc states
   const [cagrEnd, setCagrEnd] = useState<number>(1200000);
-  const [gstRate, setGstRate] = useState<number>(18);
+  const [gstRate, setGstRate] = useState<number>(
+    specV2 !== undefined ? specV2 : isIndiaSpecificSlug ? 18 : profile.defaultTaxRate
+  );
   const [gstInclusive, setGstInclusive] = useState<boolean>(false);
-  const [pctA, setPctA] = useState<number>(25);
-  const [pctB, setPctB] = useState<number>(400);
+  const [pctA, setPctA] = useState<number>(specV1 ?? 25);
+  const [pctB, setPctB] = useState<number>(specV2 ?? 400);
   const [birthDate, setBirthDate] = useState<string>('1998-06-15');
   const [endDate, setEndDate] = useState<string>('2026-11-28');
   const [weightKg, setWeightKg] = useState<number>(70);
@@ -475,6 +629,41 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
     formula: string;
     rows: YearRow[];
   } | null => {
+    if (calcType === '401k') {
+      const salary = Math.max(0, principal);
+      const contribPct = Math.min(50, Math.max(0, rate));
+      const matchPct = 4;
+      const annualReturn = 0.08 / 12;
+      const monthlyTotal = (salary * ((contribPct + matchPct) / 100)) / 12;
+      const monthlyOwn = (salary * (contribPct / 100)) / 12;
+      const yrs = Math.max(1, Math.min(45, Math.round(tenureYears)));
+      const rows: YearRow[] = [];
+      let bal = 0;
+      let ownTotal = 0;
+      for (let yr = 1; yr <= yrs; yr++) {
+        for (let m = 0; m < 12; m++) {
+          bal = (bal + monthlyTotal) * (1 + annualReturn);
+          ownTotal += monthlyOwn;
+        }
+        rows.push({
+          year: yr,
+          investedOrPrincipal: ownTotal,
+          interestOrGain: Math.max(0, bal - ownTotal),
+          closingBalance: bal,
+        });
+      }
+      const matchTotal = (salary * (matchPct / 100)) * yrs;
+      return {
+        headlineLabel: 'Projected Retirement Balance',
+        headlineVal: formatCurrency(bal, activeCurrencySym, activeNumberLocale),
+        kpiA: { label: 'Your Contributions', val: formatCurrency(ownTotal, activeCurrencySym, activeNumberLocale), raw: ownTotal },
+        kpiB: { label: 'Employer Match + Growth', val: formatCurrency(Math.max(0, bal - ownTotal), activeCurrencySym, activeNumberLocale), raw: Math.max(0, bal - ownTotal) },
+        kpiC: { label: 'Safe 4% Annual Income', val: `${formatCurrency(bal * 0.04, activeCurrencySym, activeNumberLocale)}/yr`, raw: matchTotal },
+        formula: `Monthly contribution (${contribPct}% self + ${matchPct}% employer match) compounded @ 8% p.a.`,
+        rows,
+      };
+    }
+
     if (calcType === 'emi') {
       const P = Math.max(0, principal);
       const r = Math.max(0.01, rate) / 1200;
@@ -504,12 +693,12 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
       }
 
       return {
-        headlineLabel: 'Monthly Loan EMI',
+        headlineLabel: slugLower.includes('mortgage') ? 'Monthly Mortgage Payment' : 'Monthly Loan Payment',
         headlineVal: formatCurrency(emi, activeCurrencySym, activeNumberLocale),
         kpiA: { label: 'Principal Loan', val: formatCurrency(P, activeCurrencySym, activeNumberLocale), raw: P },
         kpiB: { label: 'Total Interest', val: formatCurrency(totalInterest, activeCurrencySym, activeNumberLocale), raw: totalInterest },
         kpiC: { label: 'Total Repayment', val: formatCurrency(totalPayment, activeCurrencySym, activeNumberLocale), raw: totalPayment },
-        formula: 'EMI = [P × r × (1 + r)^n] / [(1 + r)^n - 1], where r = Annual Rate / 1200, n = Years × 12',
+        formula: 'Payment = [P × r × (1 + r)^n] / [(1 + r)^n - 1], where r = Annual Rate / 1200, n = Years × 12',
         rows,
       };
     }
@@ -650,6 +839,7 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
     annualHikePct,
     activeCurrencySym,
     activeNumberLocale,
+    slugLower,
   ]);
 
   const taxReport = useMemo(() => {
@@ -714,19 +904,24 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
         color: rgb(0.1, 0.28, 0.72),
       });
       y -= 20;
-      page.drawText('Updated for FY 2026-27 (AY 2027-28) | 100% Client-Side Computation', {
-        x: 45,
-        y,
-        size: 10,
-        font,
-        color: rgb(0.35, 0.35, 0.4),
-      });
+      page.drawText(
+        isIndiaFinance
+          ? 'Updated for FY 2026-27 (AY 2027-28) | 100% Client-Side Computation'
+          : '100% Client-Side Financial Computation | Zero Server Uploads',
+        {
+          x: 45,
+          y,
+          size: 10,
+          font,
+          color: rgb(0.35, 0.35, 0.4),
+        }
+      );
       y -= 28;
 
       if (taxReport) {
         const lines = [
-          `Gross Annual Income: Rs. ${Math.round(grossSalary).toLocaleString('en-IN')}`,
-          `Recommended Regime: ${taxReport.best} (Saves Rs. ${Math.round(taxReport.savings).toLocaleString('en-IN')})`,
+          `Gross Annual Income: ${toWinAnsiSafe(fmtMoney(grossSalary))}`,
+          `Recommended Regime: ${taxReport.best} (Saves ${toWinAnsiSafe(fmtMoney(taxReport.savings))})`,
           '',
           `NEW REGIME (Sec 115BAC): Taxable = Rs. ${Math.round(taxReport.newReg.taxable).toLocaleString('en-IN')} | Total Tax = Rs. ${Math.round(taxReport.newReg.totalTax).toLocaleString('en-IN')}`,
           `OLD REGIME (with Deductions): Taxable = Rs. ${Math.round(taxReport.oldReg.taxable).toLocaleString('en-IN')} | Total Tax = Rs. ${Math.round(taxReport.oldReg.totalTax).toLocaleString('en-IN')}`,
@@ -758,7 +953,7 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
             page = doc.addPage([595.28, 841.89]);
             y = 790;
           }
-          const line = `Yr ${String(row.year).padStart(2, '0')} | Rs. ${Math.round(row.investedOrPrincipal).toLocaleString('en-IN').padEnd(20)} | Rs. ${Math.round(row.interestOrGain).toLocaleString('en-IN').padEnd(19)} | Rs. ${Math.round(row.closingBalance).toLocaleString('en-IN')}`;
+          const line = `Yr ${String(row.year).padStart(2, '0')} | ${toWinAnsiSafe(fmtMoney(row.investedOrPrincipal)).padEnd(23)} | ${toWinAnsiSafe(fmtMoney(row.interestOrGain)).padEnd(22)} | ${toWinAnsiSafe(fmtMoney(row.closingBalance))}`;
           page.drawText(line, { x: 45, y, size: 9.5, font, color: rgb(0.15, 0.15, 0.15) });
           y -= 15;
         }
@@ -771,7 +966,7 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `snaptools-${calcType}-report-fy2026-27.pdf`;
+      a.download = `snaptools-${calcType}-report.pdf`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2500);
       setExportMsg('Downloaded formatted PDF report!');
@@ -854,8 +1049,7 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
           </div>
 
           {taxCountry === 'US' && (() => {
-            const usGross = grossSalary > 500000 ? 110000 : grossSalary;
-            const us = computeUsFederalTax2026(usGross, usContrib401k);
+            const us = computeUsFederalTax2026(grossSalary, usContrib401k);
             return (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -905,8 +1099,8 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
           })()}
 
           {taxCountry === 'UK' && (() => {
-            const uk = computeUkPayeTax(grossSalary > 400000 ? 75000 : grossSalary);
-            const usedGross = grossSalary > 400000 ? 75000 : grossSalary;
+            const usedGross = grossSalary;
+            const uk = computeUkPayeTax(usedGross);
             return (
               <div className="space-y-4">
                 <div className="text-xs max-w-xs">
@@ -1133,10 +1327,12 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
               <div>
                 <label className="block font-bold text-neutral-500 uppercase mb-1">
                   {calcType === 'emi'
-                    ? 'Loan Amount (₹)'
-                    : calcType === 'ppf'
-                      ? 'Yearly PPF Deposit (Max ₹1.5L)'
-                      : 'Monthly Contribution (₹)'}
+                    ? `Loan / Mortgage Amount (${activeCurrencySym})`
+                    : calcType === '401k'
+                      ? `Annual Salary / Corpus (${activeCurrencySym})`
+                      : calcType === 'ppf'
+                        ? 'Yearly PPF Deposit (Max ₹1.5L)'
+                        : `Monthly Contribution (${activeCurrencySym})`}
                 </label>
                 <input
                   type="number"
@@ -1147,7 +1343,9 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
               </div>
               <div>
                 <label className="block font-bold text-neutral-500 uppercase mb-1">
-                  Interest / Expected Return ({rate}% p.a.)
+                  {calcType === '401k'
+                    ? `Your Contribution (${rate}% + 4% Match)`
+                    : `Interest / Expected Return (${rate}% p.a.)`}
                 </label>
                 <input
                   type="number"
@@ -1268,7 +1466,7 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
             <div>
               <label className="block font-bold text-neutral-500 uppercase mb-1">Tax / VAT / GST Slab (%)</label>
               <div className="flex gap-1.5">
-                {[5, 10, 12, 18, 20].map((s) => (
+                {[5, 8.25, 10, 13, 18, 20].map((s) => (
                   <button
                     key={s}
                     type="button"
@@ -1298,12 +1496,16 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
             return (
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800">
-                  <div className="text-neutral-500">Taxable Base</div>
+                  <div className="text-neutral-500">Taxable Base (Net)</div>
                   <div className="text-lg font-mono font-bold mt-1">{fmtMoney(base)}</div>
                 </div>
                 <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800">
-                  <div className="text-neutral-500">CGST / Half ({gstRate / 2}%)</div>
-                  <div className="text-lg font-mono font-bold mt-1">{fmtMoney(gstAmt / 2)}</div>
+                  <div className="text-neutral-500">
+                    {isIndiaSpecificSlug || region === 'IN' ? `CGST / SGST (${gstRate / 2}%)` : `Tax Share (${gstRate}%)`}
+                  </div>
+                  <div className="text-lg font-mono font-bold mt-1">
+                    {isIndiaSpecificSlug || region === 'IN' ? fmtMoney(gstAmt / 2) : `${gstRate}%`}
+                  </div>
                 </div>
                 <div className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800">
                   <div className="text-neutral-500">Total Tax / VAT ({gstRate}%)</div>
@@ -1445,10 +1647,19 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label className="block font-bold text-neutral-500 uppercase mb-1">
-                  {calcType === 'percentage' ? 'Percentage (%)' : 'Primary Value / Principal'}
+                  {calcType === 'percentage'
+                    ? 'Percentage (%)'
+                    : calcType === 'electricity-bill'
+                      ? 'Device Power (Watts)'
+                      : calcType === 'gpa-4'
+                        ? 'GPA Score / Percentage'
+                        : calcType === 'tip'
+                          ? `Bill Subtotal (${activeCurrencySym})`
+                          : `Primary Value (${activeCurrencySym})`}
                 </label>
                 <input
                   type="number"
+                  step="any"
                   value={calcType === 'percentage' ? pctA : principal}
                   onChange={(e) =>
                     calcType === 'percentage'
@@ -1464,10 +1675,17 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
                     ? 'Of Base Value'
                     : calcType === 'cagr'
                       ? 'Final Value'
-                      : 'Rate / Discount (%)'}
+                      : calcType === 'electricity-bill'
+                        ? 'Daily Usage (Hours)'
+                        : calcType === 'gpa-4'
+                          ? 'Scale Max (4.0 / 10.0 / 100)'
+                          : calcType === 'tip'
+                            ? 'Tip Rate (%)'
+                            : 'Rate / Discount (%)'}
                 </label>
                 <input
                   type="number"
+                  step="any"
                   value={
                     calcType === 'percentage' ? pctB : calcType === 'cagr' ? cagrEnd : rate
                   }
@@ -1481,12 +1699,19 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
                 />
               </div>
               <div>
-                <label className="block font-bold text-neutral-500 uppercase mb-1">Years / Multiplier</label>
+                <label className="block font-bold text-neutral-500 uppercase mb-1">
+                  {calcType === 'tip'
+                    ? 'Split Between (People)'
+                    : calcType === 'electricity-bill'
+                      ? `Electricity Tariff (${activeCurrencySym}/kWh)`
+                      : 'Years / Scale Factor'}
+                </label>
                 <input
                   type="number"
-                  min={1}
+                  step="any"
+                  min={0}
                   value={tenureYears}
-                  onChange={(e) => setTenureYears(Math.max(1, Number(e.target.value) || 1))}
+                  onChange={(e) => setTenureYears(Math.max(0, Number(e.target.value) || 0))}
                   className="w-full min-h-[44px] px-3 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 font-mono text-base font-bold"
                 />
               </div>
@@ -1499,28 +1724,41 @@ export default function CalculatorEngine({ tool }: { tool: ToolDef }) {
                 label = `${pctA}% of ${pctB}`;
                 valueText = ((pctA / 100) * pctB).toLocaleString(undefined, { maximumFractionDigits: 4 });
               } else if (calcType === 'cagr') {
-                const cagr = principal > 0 && cagrEnd > 0 ? (Math.pow(cagrEnd / principal, 1 / tenureYears) - 1) * 100 : 0;
+                const cagr = principal > 0 && cagrEnd > 0 ? (Math.pow(cagrEnd / principal, 1 / Math.max(1, tenureYears)) - 1) * 100 : 0;
                 label = `${tenureYears}-Year CAGR`;
                 valueText = `${cagr.toFixed(2)}% p.a.`;
               } else if (calcType === 'discount' || calcType === 'margin') {
                 const finalP = principal * (1 - rate / 100);
-                label = 'Final Price After Adjustment';
-                valueText = formatINR(finalP);
+                label = calcType === 'margin' ? 'Net Payout After Fee' : `Final Price After ${rate}% Off`;
+                valueText = `${fmtMoney(finalP)} (Saved/Fee: ${fmtMoney(principal * (rate / 100))})`;
               } else if (calcType === 'tip') {
                 const tip = principal * (rate / 100);
-                label = `Total With ${rate}% Tip`;
-                valueText = `${formatINR(principal + tip)} (Tip: ${formatINR(tip)})`;
+                const people = Math.max(1, Math.round(tenureYears));
+                const grand = principal + tip;
+                label = `Total With ${rate}% Tip (${people} ${people === 1 ? 'Person' : 'People'})`;
+                valueText = `${fmtMoney(grand)} • ${fmtMoney(grand / people)}/person (Tip: ${fmtMoney(tip)})`;
+              } else if (calcType === 'electricity-bill') {
+                const monthlyKwh = (principal * rate * 30) / 1000;
+                const monthlyCost = monthlyKwh * tenureYears;
+                label = `Monthly Usage (${monthlyKwh.toFixed(1)} kWh / 30 days)`;
+                valueText = `${activeCurrencySym}${monthlyCost.toFixed(2)}/mo • ${activeCurrencySym}${(monthlyCost * 12).toFixed(2)}/yr`;
+              } else if (calcType === 'gpa-4') {
+                const pct = principal <= 4 ? (principal / 4) * 100 : principal <= 10 ? principal * 10 : principal;
+                const gpa4 = Math.min(4, Math.max(0, (pct / 100) * 4));
+                const ukClass = pct >= 70 ? 'First Class (1st)' : pct >= 60 ? 'Upper Second (2:1)' : pct >= 50 ? 'Lower Second (2:2)' : 'Pass / Third';
+                label = `International Grade Equivalent (${pct.toFixed(1)}%)`;
+                valueText = `${gpa4.toFixed(2)} / 4.0 US GPA • UK: ${ukClass}`;
               } else if (calcType === 'inflation') {
                 const futureCost = principal * Math.pow(1 + rate / 100, tenureYears);
                 label = `Inflation-Adjusted Cost (${tenureYears}y)`;
-                valueText = formatINR(futureCost);
+                valueText = fmtMoney(futureCost);
               } else if (calcType === 'salary') {
                 label = 'Estimated Monthly Gross';
-                valueText = `${formatINR(principal / 12)}/month`;
+                valueText = `${fmtMoney(principal / 12)}/month`;
               } else {
                 const maturity = principal * Math.pow(1 + rate / 400, tenureYears * 4);
                 label = 'Compounded Maturity Value';
-                valueText = formatINR(maturity);
+                valueText = fmtMoney(maturity);
               }
               return (
                 <div className="p-5 rounded-2xl bg-blue-600 text-white flex items-center gap-3">

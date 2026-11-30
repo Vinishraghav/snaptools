@@ -41,10 +41,14 @@ function formatSpecUnit(raw?: string | number | boolean): string {
   return raw.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
+const INDIA_SLUG_REGEX =
+  /(?:^|-)(indian|upsc|tnpsc|ssc|ibps|neet|jee|cbse|aadhaar|pan-|epf|ppf|nps|gst|lakhs|crore|lpa|bigha|cent|guntha|ground|kanal|marla|katha|ankadam|patta|chitta|gratuity)(?:-|$)/i;
+
 export function buildToolSeoContent(base: ToolDef): GeneratedToolSeo {
   const title = base.title;
   const lowerTitle = title.toLowerCase();
   const s = base.slug.toLowerCase();
+  const isIndiaTool = INDIA_SLUG_REGEX.test(s);
   const spec = (base.spec ?? {}) as Record<string, string | number | boolean | undefined>;
   const targetKb = typeof spec.targetKb === 'number' ? spec.targetKb : undefined;
   const fromUnit = formatSpecUnit(spec.from);
@@ -54,7 +58,6 @@ export function buildToolSeoContent(base: ToolDef): GeneratedToolSeo {
 
   const conciseDescription = getToolBenefitDescription(title, base.slug, base.category);
 
-  // Build context-rich technical paragraph specific to tool slug/category/specs
   let seoTechnicalNote = `${title} on SnapTools (snaptool.me) runs completely inside your web browser's local memory without uploading files or personal records to remote servers.`;
   let useCases: string[] = [
     `${lowerTitle} online free`,
@@ -66,199 +69,169 @@ export function buildToolSeoContent(base: ToolDef): GeneratedToolSeo {
   let howToUse: string[] = [
     `Open the ${title} workspace above on SnapTools (snaptool.me).`,
     'Drop local files, paste text/data, or adjust the interactive inputs.',
-    'Configure any optional presets (such as KB target, state unit, or output format).',
-    'Click process/calculate and download your local output or pipe it straight into the next SnapTools utility.',
+    'Configure any optional presets (size limit, currency, regional format, or output target).',
+    'Run processing locally and download your output or pipe it directly into the next tool.',
   ];
 
   let faqs: ToolFAQ[] = [];
 
   if (base.category === 'pdf-tools' || s.includes('pdf')) {
     const kbClause = targetKb
-      ? `specifically tuned to hit strict <=${targetKb}KB portal file caps using binary object stream compaction and adaptive page optimization`
+      ? `specifically tuned to meet strict <=${targetKb}KB portal file size limits using binary object stream compaction and adaptive page optimization`
       : 'powered by pure client-side WebAssembly, pdf-lib, and PDF.js rendering in browser RAM';
-    seoTechnicalNote = `${title} processes sensitive PDF documents directly on your device (${kbClause}). Files never touch an external cloud server, making it safe for mark sheets, Aadhaar/PAN packets, bank statements, and signed contracts.`;
+    seoTechnicalNote = isIndiaTool
+      ? `${title} processes sensitive PDF documents directly on your device (${kbClause}). Files stay strictly offline on your device for mark sheets, ID packets, and portal uploads.`
+      : `${title} processes sensitive PDF documents directly in your device RAM (${kbClause}). Files never leave your computer, ensuring strict GDPR/privacy compliance for contracts, tax filings, and visa packets.`;
     howToUse = [
-      'Drop one or more PDF files (or use Ctrl+V / folder selection) into the local dropzone above.',
+      'Drop one or more PDF files (or press Ctrl+V / select folders) into the local dropzone above.',
       targetKb
-        ? `Verify or customize the ${targetKb}KB size limit (or choose UPSC / TNPSC / SSC / Visa portal presets).`
-        : 'Select the page range, rotation, password encryption, or output format options.',
-      'Run processing locally inside browser RAM and download your result or ZIP archive immediately.',
-      'Optionally use the "Continue Workflow" bar to compress, lock, number, or sign the output PDF without re-uploading.',
+        ? `Verify or customize the ${targetKb}KB size limit (or pick Visa, Embassy, USCIS, or Exam portal presets).`
+        : 'Choose the page range, paper format (US Letter / A4), encryption, or export format.',
+      'Process locally inside browser memory and download your output or ZIP archive immediately.',
+      'Optionally use the "Continue Workflow" bar to compress, lock, number, or sign in one click.',
     ];
-    useCases = [
-      `${lowerTitle} offline`,
-      targetKb ? `pdf under ${targetKb}kb for govt portal` : 'client-side pdf editor',
-      'upsc tnpsc ssc document upload',
-      'zero server upload pdf tool',
-    ];
+    useCases = isIndiaTool
+      ? [`${lowerTitle} offline`, 'upsc tnpsc ssc document upload', 'zero server upload pdf tool']
+      : [`${lowerTitle} offline`, 'no upload pdf editor', 'gdpr private pdf browser tool'];
     faqs = [
       {
         question: `How does ${title} work without uploading my PDF to a server?`,
-        answer: `SnapTools (snaptool.me) loads lightweight pdf-lib and PDF.js engines locally into your browser tab, reading the PDF bytes strictly from device RAM with 0 KB sent over the network.`,
+        answer: `SnapTools (snaptool.me) executes pdf-lib and PDF.js directly inside your browser tab, reading bytes strictly from device RAM with 0 KB uploaded.`,
       },
       {
         question: targetKb
           ? `Can this tool compress scanned PDFs strictly under ${targetKb}KB?`
-          : `Can I chain ${title} output into another PDF tool without downloading?`,
+          : `Can I chain ${title} output into another PDF tool without re-downloading?`,
         answer: targetKb
-          ? `Yes. If stream cleanup alone stays above ${targetKb}KB, the engine adaptively down-samples embedded page scans locally until your PDF fits under ${targetKb}KB cleanly.`
-          : `Yes! After processing, click any next-step button in the "Continue Workflow" bar to send your PDF directly in memory to Compress KB, Add Password, Page Numbering, or Signature Signer.`,
+          ? `Yes. If stream cleanup alone remains above ${targetKb}KB, the local engine adaptively down-samples embedded page scans until it fits cleanly under ${targetKb}KB.`
+          : `Yes! Click any next-step action in the "Continue Workflow" bar to pipe your PDF directly in RAM into Compression, Password Protection, or Signature Signer.`,
       },
       {
-        question: `Is there any daily file limit or watermark on ${title}?`,
-        answer: `No. SnapTools adds zero watermarks and allows unlimited PDF operations for free inside your desktop or mobile browser.`,
-      },
-      {
-        question: `Does ${title} work offline once SnapTools is installed?`,
-        answer: `Yes! Click "Install App" in the top bar to save SnapTools as an offline PWA so PDF workflows continue working even without internet access.`,
+        question: `Is there any daily limit or watermark on ${title}?`,
+        answer: `No. SnapTools adds zero watermarks and allows unlimited free operations across desktop and mobile browsers worldwide.`,
       },
     ];
   } else if (base.category === 'image-editing-optimization') {
     const dimText =
       typeof spec.width === 'number' && typeof spec.height === 'number'
         ? `${spec.width}x${spec.height}px`
-        : 'custom pixel or exam portal dimensions';
+        : 'custom pixel, social, or official passport dimensions';
     const kbNote = targetKb ? ` under ${targetKb}KB` : '';
-    seoTechnicalNote = `${title} uses HTML5 OffscreenCanvas inside a multi-threaded Web Worker pool to resize, re-encode, strip EXIF GPS tags, or target${kbNote} (${dimText}) across batch queues with 1-click ZIP export.`;
+    seoTechnicalNote = `${title} uses HTML5 OffscreenCanvas inside multi-threaded Web Workers to resize, strip EXIF GPS tags, re-encode, or target${kbNote} (${dimText}) across batch queues with 1-click ZIP export.`;
     howToUse = [
-      'Drag and drop images, folders, or press Ctrl+V to paste directly into the SnapTools batch queue.',
-      `Choose an Indian Exam Portal preset (UPSC, TNPSC, SSC, IBPS, PAN, Passport Seva) or set custom width, height, and${kbNote || ' quality'} parameters.`,
-      'Click "Process Image(s) Locally" to execute compression/conversion off the main UI thread via Web Workers.',
-      'Download individual files, export all outputs together as a ZIP, or pipe straight into WebP / Watermark / Images-to-PDF.',
+      'Drop photos, select a folder, or press Ctrl+V to paste into the SnapTools batch queue.',
+      isIndiaTool
+        ? `Select your portal preset (UPSC, TNPSC, SSC, IBPS, PAN, Passport Seva) or set custom width, height, and KB caps.`
+        : `Select an official global preset (US 2x2", UK/EU 35x45mm, Canada IRCC, or custom width/height) and${kbNote || ' quality'}.`,
+      'Click process to convert in browser memory via Web Workers with zero uploads.',
+      'Download individual photos, printable 4x6"/A4 sheets, or a batch ZIP archive.',
     ];
-    useCases = [
-      `${lowerTitle} without losing clarity`,
-      'upsc tnpsc ssc ibps photo signature resize',
-      'batch image compression to zip',
-      'exif metadata privacy removal',
-    ];
+    useCases = isIndiaTool
+      ? [`${lowerTitle} online`, 'upsc tnpsc ssc ibps photo signature', 'exif removal tool']
+      : [`${lowerTitle} online`, 'passport visa photo resizer offline', 'batch image compression to zip', 'strip exif gps privacy'];
     faqs = [
       {
         question: `Will ${title} strip GPS location and camera EXIF metadata?`,
-        answer: `Yes. Re-encoding through HTML5 Canvas on SnapTools automatically discards sensitive EXIF location tags and camera serial metadata before saving.`,
+        answer: `Yes. Re-encoding through HTML5 Canvas automatically removes sensitive GPS coordinates and camera EXIF metadata before saving.`,
       },
       {
-        question: `Can I optimize photos for TNPSC, UPSC, SSC, or IBPS portals here?`,
-        answer: `Yes! Use the built-in "Indian Govt & Competitive Exam Portal Presets" dropdown at the top of the workspace to auto-apply exact official pixel sizes and KB caps.`,
+        question: isIndiaTool
+          ? `Can I resize photos for UPSC, TNPSC, SSC, or IBPS forms?`
+          : `Does ${title} support US 2x2", UK/Schengen EU 35x45mm, Canada, and global visa specs?`,
+        answer: isIndiaTool
+          ? `Yes! Select your exam portal from the built-in Presets dropdown at the top of the studio.`
+          : `Yes! Choose from US, UK, Schengen EU, Canada, Australia, Singapore, UAE, China, Japan, and 195-country size specs in the preset selector.`,
       },
       {
-        question: `Can I convert or compress multiple images at once?`,
-        answer: `Yes. Drop whole folders or multiple files at once; Web Workers process the batch in parallel and unlock a one-click "Download All as ZIP" button.`,
-      },
-      {
-        question: `Are my personal photos ever stored by snaptool.me?`,
-        answer: `Never. Check the green "0 KB Uploaded • Verified Local Execution" telemetry badge in the tool header anytime to confirm zero outbound file requests.`,
+        question: `Are my personal photos ever uploaded to snaptool.me servers?`,
+        answer: `Never. All pixel processing runs locally inside your device RAM with 0 KB uploaded.`,
       },
     ];
   } else if (base.category === 'construction-home-land-measurement' || (fromUnit && toUnit)) {
-    const convDesc =
-      fromUnit && toUnit
-        ? `comparing ${fromUnit} and ${toUnit} alongside Square Feet, Acres, Hectares, Cents, Grounds (2,400 sq ft), Ankanam, Guntha, Kanal, Marla, Katha, and state-wise Bigha`
-        : 'supporting real-time multi-unit engineering and Indian land registry calculations';
-    seoTechnicalNote = `${title} delivers high-precision client-side conversions (${convDesc}) right in your browser, with a live state-specific Bigha/Katha selector (UP, Rajasthan, West Bengal, Gujarat, Bihar, Punjab/Haryana, Assam, HP) and plot dimension calculator.`;
+    seoTechnicalNote = isIndiaTool
+      ? `${title} delivers instant client-side land conversions across Square Feet, Acres, Hectares, Cents, Grounds (2,400 sq ft), Ankanam, Guntha, Kanal, Marla, and state-wise Bigha.`
+      : `${title} delivers high-precision double-precision conversions (${fromUnit && toUnit ? `${fromUnit} to ${toUnit}` : 'global Imperial, Metric, and property units'}) right inside browser memory with instant plot dimension equivalents.`;
     howToUse = [
-      `Enter your measurement into ${fromUnit || 'the input field'} or switch units from the dropdown.`,
-      'If converting Bigha or Katha, select your specific Indian State standard (e.g., UP Pucca 27,225 sq ft vs West Bengal 14,400 sq ft).',
-      'Inspect all equivalent units simultaneously and check the Plot Dimension Helper for square/rectangular feet measurements.',
-      'Click any output card to copy the exact value cleanly to your clipboard.',
+      `Enter your measurement in ${fromUnit || 'the input box'} or switch any unit from the dropdown.`,
+      isIndiaTool
+        ? 'If converting Bigha or Katha, choose your exact Indian State standard.'
+        : 'Compare equivalent Square Feet, Square Meters, Acres, Hectares, and Square Yards simultaneously.',
+      'Use the custom Width × Length plot helper to calculate rectangular lot areas instantly.',
+      'Click any output card to copy the exact number to your clipboard.',
     ];
-    useCases = [
-      fromUnit && toUnit ? `${fromUnit.toLowerCase()} to ${toUnit.toLowerCase()} formula` : lowerTitle,
-      'indian land registry patta chitta unit conversion',
-      'state wise bigha katha cent ground matrix',
-      'offline land area calculator',
-    ];
+    useCases = isIndiaTool
+      ? ['indian land area converter', 'cent ground bigha guntha', 'offline plot calculator']
+      : [`${fromUnit ? fromUnit.toLowerCase() : 'imperial'} to ${toUnit ? toUnit.toLowerCase() : 'metric'} converter`, 'acres hectares sq ft converter', 'offline unit calculator'];
     faqs = [
       {
-        question: `Why does ${title} support different Indian state Bigha values?`,
-        answer: `In India, traditional units like Bigha and Katha vary by state revenue board (for example, 1 Pucca Bigha is 27,225 sq ft in UP vs 14,400 sq ft in West Bengal). Choosing your state guarantees exact legal accuracy.`,
+        question: `How accurate is ${title} for property deeds and engineering?`,
+        answer: `All unit conversions run in IEEE-754 double precision inside browser memory using standardized SI and US/Imperial survey benchmarks.`,
       },
       {
-        question: `How many Square Feet are in 1 Cent and 1 Ground?`,
-        answer: `Standard Indian survey benchmarks fix 1 Cent at exactly 435.6 Square Feet (1/100th of an Acre) and 1 Tamil Nadu Ground at 2,400 Square Feet.`,
-      },
-      {
-        question: `Can I use ${title} offline on a site visit or farmland plot?`,
-        answer: `Yes. Install SnapTools (snaptool.me) as a PWA and all land converters and unit matrices run 100% offline with zero cellular signal required.`,
-      },
-      {
-        question: `Is the math rounded cleanly for civil engineering and property deeds?`,
-        answer: `Calculations run in double-precision IEEE-754 floating point and display both exact decimals and quick plot dimensions.`,
+        question: `Does ${title} work offline without internet signal?`,
+        answer: `Yes! Install SnapTools (snaptool.me) as a PWA and all unit and area converters continue working offline on job sites or field visits.`,
       },
     ];
-  } else if (base.category === 'indian-finance-tax-calculators') {
-    seoTechnicalNote = `${title} is updated for India FY 2026–27 (AY 2027–28) statutory rules, Section 115BAC tax slabs, EPFO/PPF/NPS compounding rates, or RBI reducing-balance EMI amortization formulas—rendering interactive SVG charts and downloadable PDF/CSV statements privately.`;
+  } else if (base.category === 'indian-finance-tax-calculators' || base.category === 'business-ecommerce-accounting') {
+    seoTechnicalNote = isIndiaTool
+      ? `${title} computes India FY 2026–27 (AY 2027–28) New vs Old tax slabs, Section 115BAC, EPF/PPF/NPS compounding, or loan amortization with CSV & PDF statements privately.`
+      : `${title} runs locally in JavaScript RAM to calculate US/UK/EU/Global tax brackets, 401(k)/Roth/ISA growth, fixed mortgage amortization, or VAT/sales tax totals—complete with SVG charts and downloadable CSV/PDF statements.`;
     howToUse = [
-      'Adjust Principal, Monthly SIP, Gross Annual Income, Rate of Return, or Tenure sliders above.',
-      'Inspect live FY 2026–27 KPI totals along with the SVG Donut allocation and Year-by-Year Growth / Regime Comparison bar chart.',
-      'Expand the Formula card or full Year-by-Year Schedule table to verify every compounding period.',
-      'Click "Export CSV" or "PDF Report" to download an offline financial summary sheet.',
+      'Enter your income, loan/mortgage principal, contribution amount, interest rate, or tax rate above.',
+      'Switch tax jurisdictions or regional currency settings anytime in the top navigation bar.',
+      'Review interactive donut charts, year-by-year growth tables, and mathematical formulas below.',
+      'Click "Export CSV" or "PDF Report" to download an offline summary sheet cleanly.',
     ];
-    useCases = [
-      `${lowerTitle} fy 2026-27 ay 2027-28`,
-      'new tax regime vs old regime calculator',
-      'amortization schedule pdf csv export',
-      'private finance planning in browser',
-    ];
+    useCases = isIndiaTool
+      ? [`${lowerTitle} fy 2026-27`, 'new vs old tax regime', 'indian finance calculator']
+      : [`${lowerTitle} online free`, 'private financial calculator no signup', 'amortization schedule csv pdf'];
     faqs = [
       {
-        question: `Is ${title} updated for India FY 2026–27 (AY 2027–28)?`,
-        answer: `Yes! Tax calculations include New Regime (Sec 115BAC) ₹75,000 Standard Deduction and Section 87A rebate rules up to ₹12L taxable income, plus updated EPF/PPF benchmarks.`,
+        question: `Does ${title} send my salary or financial details to any server?`,
+        answer: `Never. Every tax bracket, compounding loop, and amortization table computes strictly in local browser memory with zero tracking.`,
       },
       {
-        question: `Can I download an amortization table or projection report from ${title}?`,
-        answer: `Yes. Use the "Export CSV" button for Excel/Sheets data or "PDF Report" to generate an instant client-side A4 statement.`,
+        question: `Can I export a PDF or CSV report from ${title}?`,
+        answer: `Yes! Whenever amortization or multi-year compounding applies, click "Export CSV" or "PDF Report" for an instant client-side download.`,
       },
       {
-        question: `Are my salary or loan numbers saved on any server?`,
-        answer: `Never. All financial formulas compute locally in JavaScript RAM inside your browser on snaptool.me.`,
-      },
-      {
-        question: `Which mathematical formula does ${title} use?`,
-        answer: `The exact step-by-step compounding or reducing-balance formula is disclosed directly inside the workspace card below the interactive SVG chart.`,
+        question: `Can I change currency ($ USD, £ GBP, € EUR, C$, A$, ₹ INR)?`,
+        answer: `Yes! Use the Region & Currency selector in the top header or right inside the calculator card to switch currencies immediately.`,
       },
     ];
   } else if (fromTz && toTz) {
-    seoTechnicalNote = `${title} computes exact clock differences between ${fromTz} and ${toTz} alongside 15+ major global business zones (IST, UTC, GMT, EST, PST, CET, SGT, JST, AEST) instantaneously inside browser memory.`;
+    seoTechnicalNote = `${title} calculates exact time zone differences between ${fromTz} and ${toTz} alongside global business hubs (UTC, GMT, EST, PST, CET, SGT, JST, AEST, IST) instantaneously in browser RAM.`;
     howToUse = [
-      `Pick your reference time in ${fromTz} (or switch source/target zones).`,
-      `Read the highlighted ${toTz} clock time including Next Day (+1d) / Same Day shift indicators.`,
-      'Scan the full global timezone grid below to coordinate distributed meetings cleanly.',
+      `Enter a reference time in ${fromTz} (or switch any world zone).`,
+      `Read the ${toTz} converted clock including Same Day / Next Day (+1d) shift badges.`,
+      'Scan the full global clock grid to schedule international meetings cleanly.',
       'Click any card to copy the formatted timestamp.',
     ];
-    useCases = [`${fromTz} to ${toTz} time now`, 'global meeting planner', 'same day next day shift check'];
+    useCases = [`${fromTz} to ${toTz} time now`, 'global meeting time planner', 'world timezone converter'];
     faqs = [
       {
-        question: `Does ${title} show whether ${fromTz} to ${toTz} crosses midnight?`,
-        answer: `Yes! Every conversion automatically flags "Same Day", "Next Day (+1d)", or "Previous Day (-1d)" to prevent scheduling mistakes.`,
+        question: `Does ${title} show Same Day or Next Day (+1d) date shifts?`,
+        answer: `Yes! Every conversion automatically displays Same Day, Next Day (+1d), or Previous Day (-1d) flags.`,
       },
       {
-        question: `Does it account for standard vs daylight saving zone offsets like EST vs EDT?`,
-        answer: `Yes, both Standard (EST/PST/GMT) and Daylight (EDT/PDT) zones can be chosen directly from the zone selectors.`,
-      },
-      {
-        question: `Can I copy meeting times directly from ${title}?`,
-        answer: `Click the main spotlight box or any global timezone card below to copy the exact AM/PM timestamp immediately.`,
+        question: `Are Daylight Saving Time zones like EDT and PDT supported?`,
+        answer: `Yes, both standard and daylight time zones (EST/EDT, PST/PDT, GMT/CET) can be selected directly.`,
       },
     ];
   } else {
-    seoTechnicalNote = `${title} executes instantaneously inside your browser runtime at snaptool.me with zero backend latency, zero account walls, and live workflow interoperability.`;
+    seoTechnicalNote = `${title} executes instantaneously inside your browser runtime on SnapTools (snaptool.me) with zero backend latency, worldwide availability across 195 countries, and live workflow piping.`;
     faqs = [
       {
-        question: `Is ${title} on SnapTools (snaptool.me) free and unlimited?`,
-        answer: `Yes. Every utility among our 25,694 browser tools on SnapTools is 100% free with unlimited runs and zero sign-ups.`,
+        question: `Is ${title} on SnapTools (snaptool.me) free worldwide?`,
+        answer: `Yes! SnapTools is 100% free across all countries worldwide with unlimited runs, zero watermarks, and zero account walls.`,
       },
       {
-        question: `Does ${title} send my text, files, or data over the internet?`,
-        answer: `No. Execution happens strictly inside client browser RAM, and the live Privacy Telemetry badge in the tool header lets you verify 0 KB uploaded at any time.`,
+        question: `Does ${title} upload my text, numbers, or files?`,
+        answer: `No. Execution runs strictly inside your browser tab memory (0 KB sent over the internet).`,
       },
       {
-        question: `Can I use ${title} offline on mobile or desktop?`,
-        answer: `Yes. Install SnapTools via the header "Install App" button so core converters, calculators, and formatters continue functioning offline.`,
-      },
-      {
-        question: `How do I differentiate snaptool.me from similarly named websites?`,
-        answer: `Always check for snaptool.me ("SnapTools (snaptool.me)")—our privacy-first PWA with 25,694 zero-upload utilities, workflow chaining, and offline support.`,
+        question: `Does ${title} work offline once installed?`,
+        answer: `Yes! Click "Install App" in the header to install SnapTools as a fast offline PWA on desktop or mobile.`,
       },
     ];
   }
@@ -268,10 +241,10 @@ export function buildToolSeoContent(base: ToolDef): GeneratedToolSeo {
     seoTechnicalNote,
     useCases,
     features: [
-      `100% Client-Side RAM Execution: ${title} runs strictly in your browser with 0 KB uploaded.`,
-      `Offline PWA Support: Install SnapTools (snaptool.me) for instant access even without network connectivity.`,
-      `High-Speed Responsive UI: Built for desktop keyboard shortcuts (Ctrl+K) and 44px+ mobile touch ergonomics.`,
-      `Zero Watermarks or Sign-Ups: Unlimited runs, clean copy/download export, and workflow piping.`,
+      `100% Client-Side RAM Execution: ${title} runs strictly in browser memory with 0 KB uploaded.`,
+      `Worldwide Standard Support: Calibrated for US, UK, EU, Canada, Australia, Asia & 195-country workflows.`,
+      `Offline PWA Ready: Install SnapTools (snaptool.me) for instant offline access anytime.`,
+      `Zero Watermarks or Sign-Ups: Unlimited free runs, keyboard command launcher (Ctrl+K), and exports.`,
     ],
     howToUse,
     faqs,

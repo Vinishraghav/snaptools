@@ -118,11 +118,14 @@ export default function Footer() {
                 <Link href="/tools/image-compressor-lossy-lossless" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   Smart Image Studio
                 </Link>
-                <Link href="/tools/indian-passport-size-photo-maker-a4-sheet" prefetch={false} className="hover:text-[var(--text-primary)] transition">
+                <Link href="/tools/global-passport-photo-studio" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   Global ID &amp; Passport
                 </Link>
                 <Link href="/tools/csv-to-json-converter" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   Dev &amp; Data Suite
+                </Link>
+                <Link href="/global" prefetch={false} className="hover:text-[var(--text-primary)] transition">
+                  195 Countries Directory
                 </Link>
                 <Link href="/directory" prefetch={false} className="hover:text-[var(--text-primary)] transition">
                   A&ndash;Z Complete Index
