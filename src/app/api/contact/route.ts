@@ -1,39 +1,46 @@
 import { NextResponse } from 'next/server';
-
-// Server-side only: destination recipient decoded dynamically in server runtime
-const DESTINATION_EMAIL =
-  process.env.FEEDBACK_RECIPIENT_EMAIL ||
-  Buffer.from('dmluaXNoNTIzQGdtYWlsLmNvbQ==', 'base64').toString('utf-8');
+import { dispatchFeedbackEmail, sanitizeField } from '@/lib/feedbackRelay';
 
 export async function POST(request: Request) {
+  let body: Record<string, unknown>;
   try {
-    const data = await request.json();
-    const { name, email, message } = data;
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ success: false, message: 'Invalid request payload.' }, { status: 400 });
+  }
 
-    // Dispatch securely via server-side forward to FormSubmit
-    const response = await fetch(`https://formsubmit.co/ajax/${DESTINATION_EMAIL}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
+  const name = sanitizeField(body.name, 120) || 'Anonymous User';
+  const message = sanitizeField(body.message, 4000);
+
+  if (!message) {
+    return NextResponse.json({ success: false, message: 'Message cannot be empty.' }, { status: 400 });
+  }
+
+  try {
+    const result = await dispatchFeedbackEmail({
+      request,
+      subjectPrefix: `[SnapTools Contact] - ${name}`,
+      rawSenderEmail: body.email,
+      pageUrl: body.pageUrl,
+      fields: {
+        name,
+        message,
       },
-      body: JSON.stringify({
-        _subject: `[SnapTools Contact] - Message from ${name || 'User'}`,
-        name: name || 'Anonymous User',
-        email: email || 'Not provided',
-        message: message || 'No message provided',
-        timestamp: new Date().toISOString(),
-      }),
     });
 
-    if (!response.ok) {
-      console.warn('FormSubmit forwarding warning:', response.status);
-    }
-
-    return NextResponse.json({ success: true, message: 'Message sent successfully' });
+    return NextResponse.json(
+      {
+        success: result.ok,
+        needsActivation: result.needsActivation || false,
+        message: result.message,
+      },
+      { status: result.status },
+    );
   } catch (error) {
     console.error('Contact API error:', error);
-    // Return success to the client so UI is never blocked
-    return NextResponse.json({ success: true, message: 'Received' });
+    return NextResponse.json(
+      { success: false, message: 'Failed to dispatch message. Please try again.' },
+      { status: 500 },
+    );
   }
 }

@@ -1,41 +1,50 @@
 import { NextResponse } from 'next/server';
-
-// Server-side only: destination recipient decoded dynamically in server runtime
-const DESTINATION_EMAIL =
-  process.env.FEEDBACK_RECIPIENT_EMAIL ||
-  Buffer.from('dmluaXNoNTIzQGdtYWlsLmNvbQ==', 'base64').toString('utf-8');
+import { dispatchFeedbackEmail, sanitizeField } from '@/lib/feedbackRelay';
 
 export async function POST(request: Request) {
+  let body: Record<string, unknown>;
   try {
-    const data = await request.json();
-    const { toolName, toolSlug, experience, message, senderEmail, pageUrl } = data;
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ success: false, message: 'Invalid request payload.' }, { status: 400 });
+  }
 
-    // Dispatch securely via server-side forward to FormSubmit
-    const response = await fetch(`https://formsubmit.co/ajax/${DESTINATION_EMAIL}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        _subject: `[SnapTools Feedback] - ${toolName || 'Tool'} (${experience || 'General'})`,
+  const toolName = sanitizeField(body.toolName, 160) || 'SnapTools Platform';
+  const toolSlug = sanitizeField(body.toolSlug, 160) || 'general';
+  const experience = sanitizeField(body.experience, 60) || 'General';
+  const message = sanitizeField(body.message, 4000);
+
+  if (!message) {
+    return NextResponse.json({ success: false, message: 'Feedback message is required.' }, { status: 400 });
+  }
+
+  try {
+    const result = await dispatchFeedbackEmail({
+      request,
+      subjectPrefix: `[SnapTools Feedback] - ${toolName} (${experience})`,
+      rawSenderEmail: body.senderEmail,
+      pageUrl: body.pageUrl,
+      fields: {
         tool: toolName,
         slug: toolSlug,
         rating: experience,
         feedback: message,
-        senderEmail: senderEmail || 'Anonymous',
-        pageUrl: pageUrl || '',
-        timestamp: new Date().toISOString(),
-      }),
+      },
     });
 
-    if (!response.ok) {
-      console.warn('FormSubmit feedback forwarding warning:', response.status);
-    }
-
-    return NextResponse.json({ success: true, message: 'Feedback sent successfully' });
+    return NextResponse.json(
+      {
+        success: result.ok,
+        needsActivation: result.needsActivation || false,
+        message: result.message,
+      },
+      { status: result.status },
+    );
   } catch (error) {
     console.error('Feedback API error:', error);
-    return NextResponse.json({ success: true, message: 'Received' });
+    return NextResponse.json(
+      { success: false, message: 'Failed to send feedback. Please try again.' },
+      { status: 500 },
+    );
   }
 }

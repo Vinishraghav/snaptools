@@ -13,13 +13,15 @@ export default function Footer() {
   const [userEmail, setUserEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleRequestSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!toolName.trim()) return;
     setSubmitting(true);
+    setErrorMsg(null);
     try {
-      await fetch('/api/feedback', {
+      const response = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
@@ -27,15 +29,24 @@ export default function Footer() {
           toolSlug: 'request-missing-tool',
           experience: 'idea',
           message: details.trim() || `Requested new client-side utility: ${toolName.trim()}`,
-          senderEmail: userEmail.trim() || 'Anonymous',
+          senderEmail: userEmail.trim() || undefined,
           pageUrl: typeof window !== 'undefined' ? window.location.href : '',
         }),
       });
+      const result = (await response.json().catch(() => null)) as
+        | { success?: boolean; message?: string }
+        | null;
+
+      if (!response.ok || result?.success !== true) {
+        setErrorMsg(result?.message || 'Unable to submit request right now. Please try again.');
+        return;
+      }
+
+      setSubmitted(true);
     } catch {
-      // Fallback gracefully
+      setErrorMsg('Network error while submitting request. Please try again.');
     } finally {
       setSubmitting(false);
-      setSubmitted(true);
     }
   };
 
@@ -272,6 +283,14 @@ export default function Footer() {
                     className="w-full px-3 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] text-xs focus:outline-hidden focus:border-[var(--border-focus)]"
                   />
                 </div>
+                {errorMsg && (
+                  <div
+                    role="alert"
+                    className="p-2.5 rounded-lg bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-[11px] text-[#F43F5E]"
+                  >
+                    {errorMsg}
+                  </div>
+                )}
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <Link
                     href="/contact"

@@ -9,25 +9,41 @@ export default function ContactForm() {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setErrorMsg(null);
 
     try {
-      await fetch('/api/contact', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify({
+          name,
+          email: email.trim() || undefined,
+          message,
+          pageUrl: typeof window !== 'undefined' ? window.location.href : '',
+        }),
       });
+      const result = (await response.json().catch(() => null)) as
+        | { success?: boolean; message?: string }
+        | null;
+
+      if (!response.ok || result?.success !== true) {
+        setErrorMsg(result?.message || 'Unable to dispatch message right now. Please try again.');
+        return;
+      }
+
+      setSubmitted(true);
     } catch {
-      // Graceful fallback
+      setErrorMsg('Network error while dispatching message. Please try again.');
     } finally {
       setSubmitting(false);
-      setSubmitted(true);
     }
   };
 
@@ -125,6 +141,15 @@ export default function ContactForm() {
                 className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)] placeholder-[var(--text-muted)] text-xs focus:outline-hidden focus:border-[var(--border-focus)]"
               />
             </div>
+
+            {errorMsg && (
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-xs text-[#F43F5E]"
+              >
+                {errorMsg}
+              </div>
+            )}
 
             <button
               type="submit"

@@ -25,13 +25,15 @@ export default function FeedbackWidget({
   const [userEmail, setUserEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setErrorMsg(null);
 
     try {
-      await fetch('/api/feedback', {
+      const response = await fetch('/api/feedback', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -42,15 +44,24 @@ export default function FeedbackWidget({
           toolSlug,
           experience: rating || 'Not specified',
           message: feedbackText,
-          senderEmail: userEmail || 'Anonymous',
+          senderEmail: userEmail.trim() || undefined,
           pageUrl: typeof window !== 'undefined' ? window.location.href : '',
         }),
       });
+      const result = (await response.json().catch(() => null)) as
+        | { success?: boolean; message?: string }
+        | null;
+
+      if (!response.ok || result?.success !== true) {
+        setErrorMsg(result?.message || 'Unable to send feedback right now. Please try again.');
+        return;
+      }
+
+      setSubmitted(true);
     } catch {
-      // Graceful fallback
+      setErrorMsg('Network error while sending feedback. Please try again.');
     } finally {
       setSubmitting(false);
-      setSubmitted(true);
     }
   };
 
@@ -174,6 +185,15 @@ export default function FeedbackWidget({
                 )}
               </button>
             </div>
+
+            {errorMsg && (
+              <div
+                role="alert"
+                className="p-2.5 rounded-lg bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-xs text-[#F43F5E]"
+              >
+                {errorMsg}
+              </div>
+            )}
 
             <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)] pt-1">
               <span className="flex items-center gap-1.5">
