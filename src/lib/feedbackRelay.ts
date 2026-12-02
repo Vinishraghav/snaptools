@@ -116,49 +116,59 @@ async function sendViaFormSubmit(
   origin: string,
   referer: string,
 ): Promise<RelayResult> {
-  const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(DESTINATION_EMAIL)}`, {
-    method: 'POST',
-    signal: AbortSignal.timeout(12000),
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Origin: origin,
-      Referer: referer,
-    },
-    body: JSON.stringify({
-      _subject: subject,
-      _replyto: sender.email,
-      email: sender.email,
-      senderSource: sender.userProvided ? 'User Entered Email' : 'Default Fallback Email',
-      ...fields,
-      pageUrl: referer,
-      _url: referer,
-      _captcha: 'false',
-      _template: 'table',
-      timestamp: new Date().toISOString(),
-    }),
-  });
+  try {
+    const response = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(DESTINATION_EMAIL)}`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(7500),
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Origin: origin,
+        Referer: referer,
+        'User-Agent': 'SnapTools-Relay/1.0 (+https://snaptool.me)',
+      },
+      body: JSON.stringify({
+        _subject: subject,
+        _replyto: sender.email,
+        email: sender.email,
+        senderSource: sender.userProvided ? 'User Entered Email' : 'Default Fallback Email',
+        ...fields,
+        pageUrl: referer,
+        _url: referer,
+        _captcha: 'false',
+        _template: 'table',
+        timestamp: new Date().toISOString(),
+      }),
+    });
 
-  const data = (await response.json().catch(() => null)) as
-    | { success?: boolean | string; message?: string }
-    | null;
+    const data = (await response.json().catch(() => null)) as
+      | { success?: boolean | string; message?: string }
+      | null;
 
-  const delivered = response.ok && (data?.success === true || data?.success === 'true');
-  if (!delivered) {
-    const upstreamMsg = String(data?.message || '');
-    const needsActivation = upstreamMsg.toLowerCase().includes('activation');
-    console.warn('FormSubmit relay failed:', response.status, upstreamMsg);
+    const delivered = response.ok && (data?.success === true || data?.success === 'true');
+    if (!delivered) {
+      const upstreamMsg = String(data?.message || '');
+      const needsActivation = upstreamMsg.toLowerCase().includes('activation');
+      console.warn('FormSubmit relay failed:', response.status, upstreamMsg);
+      return {
+        ok: false,
+        status: needsActivation ? 503 : 502,
+        needsActivation,
+        message: needsActivation
+          ? 'Email relay needs one-time activation confirmation. Check inbox to activate.'
+          : 'Unable to forward message right now. Please try again shortly.',
+      };
+    }
+
+    return { ok: true, status: 200, message: 'Message delivered successfully' };
+  } catch (err) {
+    console.warn('FormSubmit relay timeout/error (configure RESEND_API_KEY for reliable delivery):', err instanceof Error ? err.message : err);
     return {
       ok: false,
-      status: needsActivation ? 503 : 502,
-      needsActivation,
-      message: needsActivation
-        ? 'Email relay needs one-time activation confirmation. Check inbox to activate.'
-        : 'Unable to forward message right now. Please try again shortly.',
+      status: 504,
+      message: 'Message relay timed out. Please try again shortly.',
     };
   }
-
-  return { ok: true, status: 200, message: 'Message delivered successfully' };
 }
 
 /** Dispatch feedback/contact messages through Resend (if configured) or FormSubmit with proper origin headers. */
